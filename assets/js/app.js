@@ -6,7 +6,12 @@
   if (!D || !window.GEWU_STORE || !window.GEWU_ICONS || !window.GEWU_MINDMAP) {
     var boot = doc.getElementById('app');
     if (boot) {
-      boot.innerHTML = '<div class="boot boot-error"><b>应用数据没有加载成功。</b><span>请确认已完整解压项目文件夹，且 data/bundle.js 与 assets/ 位于同一目录；不要单独移动 index.html。</span></div>';
+      var missing = [];
+      if (!D) missing.push('题库数据');
+      if (!window.GEWU_ICONS) missing.push('图标组件');
+      if (!window.GEWU_STORE) missing.push('进度存储');
+      if (!window.GEWU_MINDMAP) missing.push('导图组件');
+      boot.innerHTML = '<div class="boot boot-error"><b>应用数据没有加载成功。</b><span>如果你是从网上打开，可能是网络较慢或连接中断，请检查网络后重新加载；如果你打开的是本地文件，请确认已完整解压，且 data/ 与 assets/ 位于同一目录，不要单独移动 index.html。</span><a class="btn btn-primary" href="./">重新加载</a>' + (missing.length ? '<span class="boot-error-detail">未能加载：' + missing.join('、') + '</span>' : '') + '</div>';
     }
     return;
   }

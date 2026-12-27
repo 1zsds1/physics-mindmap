@@ -260,6 +260,8 @@ a { color: inherit; }
   line-height: 1.9;
   text-align: center;
 }
+.boot-error .btn { margin-top: 10px; text-decoration: none; }
+.boot-error-detail { color: #9a6a5c; font-size: 12px; }
 .noscript { padding: 24px; text-align: center; color: var(--cinnabar); }
 
 /* ---------- 03 页头页脚 ---------- */
