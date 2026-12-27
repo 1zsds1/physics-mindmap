@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="高中物理交互式思维导图：6 大模块、30 个核心考点，高频与重难点标注，每个考点配 2 节网课、10 道选择题与 2 道综合大题，附答案、详细解析与难度。">
+  <meta name="color-scheme" content="light">
+  <title>格物 · 高中物理真题思维导图</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f4d43'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='serif' font-size='34' font-weight='700' fill='%23f3e5c3'%3E%E6%A0%BC%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="assets/vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#app">跳到主要内容</a>
+
+  <header class="site-header" id="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#/map" aria-label="格物 · 高中物理真题思维导图 · 首页">
+        <span class="brand-seal" aria-hidden="true">格物</span>
+        <span class="brand-text">
+          <span class="brand-name">格物 <em>GEWU</em></span>
+          <span class="brand-sub" data-site-subtitle>人教版新课标 · 高中物理</span>
+        </span>
+      </a>
+      <nav class="site-nav" aria-label="主导航">
+        <a class="nav-link" href="#/map" data-nav="map"><span class="nav-ico" data-icon="map" data-icon-size="16"></span><span>思维导图</span></a>
+        <a class="nav-link" href="#/topics" data-nav="topics"><span class="nav-ico" data-icon="list" data-icon-size="16"></span><span>考点清单</span></a>
+        <a class="nav-link" href="#/progress" data-nav="progress"><span class="nav-ico" data-icon="chart" data-icon-size="16"></span><span>学习进度</span></a>
+      </nav>
+      <a class="nav-progress" href="#/progress" data-nav="progress" data-nav-progress aria-label="学习进度">
+        <span class="nav-ring" data-nav-ring aria-hidden="true"></span>
+        <span class="nav-progress-text"><span>已学完</span><b data-nav-learned>0/30</b></span>
+        <span class="nav-arrow" data-icon="arrowRight" data-icon-size="13"></span>
+      </a>
+    </div>
+  </header>
+
+  <div id="storage-warning" class="storage-banner" hidden></div>
+
+  <main id="app" class="site-main" tabindex="-1">
+    <div class="boot" role="status">
+      <span class="boot-seal">格</span>
+      <b>正在展开知识图谱…</b>
+      <span>首次打开约需片刻加载 360 道真题与配图</span>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <span class="brand-seal brand-seal-sm" aria-hidden="true">格物</span>
+        <div>
+          <b>格物 · 把高中物理连成一张图</b>
+          <p><span data-count-modules>6</span> 大模块 · <span data-count-topics>30</span> 个核心考点 · <span data-count-questions>360</span> 道高考真题 · <span data-count-high>11</span> 个高频 · <span data-count-key>14</span> 个重难点</p>
+        </div>
+      </div>
+      <div class="footer-meta">
+        <span>题源：<b data-count-hubei>206</b> 道湖北相关 + <b data-count-other>154</b> 道其他高考真题，逐题标注来源与原卷档案链接</span>
+        <span>网课：<b>60</b> 条 B 站公开课直达 + <b>30</b> 个搜索备用，核验于 <span data-verified-on>2026-12-27</span></span>
+        <span>© <span data-current-year>2026</span> 格物 GEWU · 离线可用 · 学习记录仅保存在本机 · <button type="button" class="footer-link" data-action="open-rules">标注口径与题源说明</button></span>
+      </div>
+    </div>
+  </footer>
+
+  <div class="lightbox" id="lightbox" hidden role="dialog" aria-modal="true" aria-label="题目配图预览">
+    <button type="button" class="lightbox-close" data-close-lightbox aria-label="关闭图片预览"><span data-icon="x" data-icon-size="22"></span></button>
+    <figure class="lightbox-figure">
+      <img class="lightbox-img" src="" alt="">
+      <figcaption class="lightbox-caption"></figcaption>
+    </figure>
+    <span class="lightbox-hint">点击任意处或按 Esc 关闭</span>
+  </div>
+  <div id="modal-root"></div>
+  <div id="toast-root" class="toast-root" aria-live="polite" aria-atomic="false"></div>
+
+  <noscript>
+    <div class="noscript">本应用需要启用 JavaScript 才能显示交互式思维导图、真题与学习进度。请启用后刷新页面。</div>
+  </noscript>
+
+  <script defer src="data/bundle.js"></script>
+  <script defer src="assets/js/icons.js"></script>
+  <script defer src="assets/js/store.js"></script>
+  <script defer src="assets/js/mindmap.js"></script>
+  <script defer src="assets/js/app.js"></script>
+</body>
+</html>

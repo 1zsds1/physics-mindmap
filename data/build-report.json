@@ -1,0 +1,794 @@
+{
+  "generatedAt": "2026-12-27T13:13:54.310Z",
+  "buildId": "cc435b9da689",
+  "checkOnly": false,
+  "counts": {
+    "modules": 6,
+    "topics": 30,
+    "questions": 360,
+    "choice": 300,
+    "big": 60,
+    "keyTopics": 14,
+    "highFrequencyTopics": 11,
+    "mathFormulas": 122,
+    "directCourses": 60,
+    "figureFiles": 630,
+    "figuresReferenced": 441,
+    "figureQuestions": 269
+  },
+  "sourceStats": {
+    "total": 360,
+    "byGroup": {
+      "hubei-recent": {
+        "total": 87,
+        "choice": 62,
+        "big": 25
+      },
+      "hubei-national": {
+        "total": 119,
+        "choice": 101,
+        "big": 18
+      },
+      "other": {
+        "total": 154,
+        "choice": 137,
+        "big": 17
+      }
+    },
+    "byRole": {
+      "choice": 300,
+      "big": 60
+    },
+    "hubeiRelated": 206,
+    "other": 154,
+    "hubeiRecent": 87,
+    "hubeiNational": 119,
+    "hubeiRelatedPct": 57.2,
+    "otherPct": 42.8
+  },
+  "exam": {
+    "totalQuestions": 92,
+    "totalScore": 600,
+    "includedQuestions": 87,
+    "years": [
+      2021,
+      2022,
+      2023,
+      2024,
+      2025,
+      2026
+    ],
+    "omitted": [
+      {
+        "id": "2022-湖北卷-13",
+        "year": 2022,
+        "topicId": "T15",
+        "score": 9,
+        "isChoice": false,
+        "type": "实验题",
+        "point": "测量电阻率"
+      },
+      {
+        "id": "2022-湖北卷-15",
+        "year": 2022,
+        "topicId": "T17",
+        "score": 15,
+        "isChoice": false,
+        "type": "计算题",
+        "point": "带电粒子在磁场中的运动"
+      },
+      {
+        "id": "2022-湖北卷-16",
+        "year": 2022,
+        "topicId": "T23",
+        "score": 16,
+        "isChoice": false,
+        "type": "计算题",
+        "point": "动量和能量"
+      },
+      {
+        "id": "2024-湖北卷-14",
+        "year": 2024,
+        "topicId": "T23",
+        "score": 16,
+        "isChoice": false,
+        "type": "计算题",
+        "point": "动量和能量"
+      },
+      {
+        "id": "2025-湖北卷-11",
+        "year": 2025,
+        "topicId": "T15",
+        "score": 8,
+        "isChoice": false,
+        "type": "实验题",
+        "point": "测电动势与内阻"
+      }
+    ]
+  },
+  "highFrequency": {
+    "rule": {
+      "minYears": 4,
+      "minScore": 24,
+      "recentYears": [
+        2021,
+        2022,
+        2023,
+        2024,
+        2025,
+        2026
+      ],
+      "description": "“高频考点”指在 2021—2026 年湖北卷中，被考查年份数 ≥ 4，或累计分值 ≥ 24 分的考点。该口径只描述近六年湖北卷的考查热度，不代表其他年份或其他省份的命题概率。",
+      "highTopicIds": [
+        "T06",
+        "T10",
+        "T11",
+        "T15",
+        "T17",
+        "T19",
+        "T20",
+        "T21",
+        "T23",
+        "T28",
+        "T30"
+      ]
+    },
+    "ranked": [
+      {
+        "topicId": "T23",
+        "years": 4,
+        "score": 72,
+        "isHigh": true
+      },
+      {
+        "topicId": "T17",
+        "years": 5,
+        "score": 69,
+        "isHigh": true
+      },
+      {
+        "topicId": "T15",
+        "years": 4,
+        "score": 35,
+        "isHigh": true
+      },
+      {
+        "topicId": "T30",
+        "years": 6,
+        "score": 28,
+        "isHigh": true
+      },
+      {
+        "topicId": "T28",
+        "years": 4,
+        "score": 28,
+        "isHigh": true
+      },
+      {
+        "topicId": "T20",
+        "years": 3,
+        "score": 26,
+        "isHigh": true
+      },
+      {
+        "topicId": "T10",
+        "years": 3,
+        "score": 24,
+        "isHigh": true
+      },
+      {
+        "topicId": "T19",
+        "years": 3,
+        "score": 24,
+        "isHigh": true
+      },
+      {
+        "topicId": "T08",
+        "years": 2,
+        "score": 23,
+        "isHigh": false
+      },
+      {
+        "topicId": "T26",
+        "years": 3,
+        "score": 22,
+        "isHigh": false
+      },
+      {
+        "topicId": "T06",
+        "years": 5,
+        "score": 20,
+        "isHigh": true
+      },
+      {
+        "topicId": "T21",
+        "years": 5,
+        "score": 20,
+        "isHigh": true
+      },
+      {
+        "topicId": "T11",
+        "years": 4,
+        "score": 20,
+        "isHigh": true
+      },
+      {
+        "topicId": "T22",
+        "years": 1,
+        "score": 19,
+        "isHigh": false
+      },
+      {
+        "topicId": "T03",
+        "years": 3,
+        "score": 17,
+        "isHigh": false
+      },
+      {
+        "topicId": "T25",
+        "years": 3,
+        "score": 17,
+        "isHigh": false
+      },
+      {
+        "topicId": "T18",
+        "years": 1,
+        "score": 16,
+        "isHigh": false
+      },
+      {
+        "topicId": "T02",
+        "years": 3,
+        "score": 15,
+        "isHigh": false
+      },
+      {
+        "topicId": "T24",
+        "years": 2,
+        "score": 13,
+        "isHigh": false
+      },
+      {
+        "topicId": "T29",
+        "years": 2,
+        "score": 13,
+        "isHigh": false
+      },
+      {
+        "topicId": "T04",
+        "years": 3,
+        "score": 12,
+        "isHigh": false
+      },
+      {
+        "topicId": "T27",
+        "years": 2,
+        "score": 11,
+        "isHigh": false
+      },
+      {
+        "topicId": "T09",
+        "years": 1,
+        "score": 11,
+        "isHigh": false
+      },
+      {
+        "topicId": "T14",
+        "years": 1,
+        "score": 9,
+        "isHigh": false
+      },
+      {
+        "topicId": "T01",
+        "years": 2,
+        "score": 8,
+        "isHigh": false
+      },
+      {
+        "topicId": "T13",
+        "years": 2,
+        "score": 8,
+        "isHigh": false
+      },
+      {
+        "topicId": "T16",
+        "years": 2,
+        "score": 8,
+        "isHigh": false
+      },
+      {
+        "topicId": "T05",
+        "years": 1,
+        "score": 4,
+        "isHigh": false
+      },
+      {
+        "topicId": "T07",
+        "years": 1,
+        "score": 4,
+        "isHigh": false
+      },
+      {
+        "topicId": "T12",
+        "years": 1,
+        "score": 4,
+        "isHigh": false
+      }
+    ]
+  },
+  "keyTopics": [
+    "T03",
+    "T05",
+    "T08",
+    "T09",
+    "T13",
+    "T14",
+    "T15",
+    "T17",
+    "T18",
+    "T19",
+    "T20",
+    "T22",
+    "T23",
+    "T29"
+  ],
+  "embeddedNoteQuestions": [
+    "2016-全国理综I-35 → ACE",
+    "2014-全国课标I-35 → BCD"
+  ],
+  "topicSummary": [
+    {
+      "id": "T01",
+      "title": "匀变速直线运动与追及相遇",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 6,
+      "other": 6,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV11P4y1W7LP",
+        "BV1w341167ah"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T02",
+      "title": "相互作用、受力分析与共点力平衡",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 8,
+      "other": 4,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV1Vt4y1K75U",
+        "BV1684y1y7aq"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T03",
+      "title": "牛顿运动定律与动力学综合",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 12,
+      "other": 0,
+      "high": false,
+      "isKey": true,
+      "links": [
+        "BV1L3DrY5EiU",
+        "BV1nR4y1y75t"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T04",
+      "title": "曲线运动与抛体运动",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 8,
+      "other": 4,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV17F411E7sj",
+        "BV1qb411i7aj"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T05",
+      "title": "圆周运动与临界问题",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 4,
+      "other": 8,
+      "high": false,
+      "isKey": true,
+      "links": [
+        "BV1DL4y1g7qA",
+        "BV1PhzCBbEjZ"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T06",
+      "title": "天体运动与卫星运行",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 10,
+      "other": 2,
+      "high": true,
+      "isKey": false,
+      "links": [
+        "BV1M44y1T7WM",
+        "BV141QyYrELE"
+      ],
+      "formulaCount": 5
+    },
+    {
+      "id": "T07",
+      "title": "开普勒定律、双星与万有引力综合",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 7,
+      "other": 5,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV1wb41147Gr",
+        "BV1XJZrYWEQQ"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T08",
+      "title": "功、功率与动能定理",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 6,
+      "other": 6,
+      "high": false,
+      "isKey": true,
+      "links": [
+        "BV18GZAYyEtU",
+        "BV1nS4y1P7Co"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T09",
+      "title": "机械能守恒与功能关系",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 3,
+      "other": 9,
+      "high": false,
+      "isKey": true,
+      "links": [
+        "BV1YTLRzcEMu",
+        "BV1Xr4y1n7YE"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T10",
+      "title": "力学图像与实验专题",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 8,
+      "other": 4,
+      "high": true,
+      "isKey": false,
+      "links": [
+        "BV1ge4y1C782",
+        "BV1h14y1E7PP"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T11",
+      "title": "静电场及其应用",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 9,
+      "other": 3,
+      "high": true,
+      "isKey": false,
+      "links": [
+        "BV1Xr4y1t7Xg",
+        "BV1hr4y1b786"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T12",
+      "title": "静电场中的能量",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 9,
+      "other": 3,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV1MampYTEN3",
+        "BV1DY4y1G7mE"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T13",
+      "title": "带电粒子在电场中的运动",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 7,
+      "other": 5,
+      "high": false,
+      "isKey": true,
+      "links": [
+        "BV1sT411G73N",
+        "BV1u5W7zgEKv"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T14",
+      "title": "恒定电流与电路分析",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 2,
+      "other": 10,
+      "high": false,
+      "isKey": true,
+      "links": [
+        "BV1td4y1S7sm",
+        "BV15a411u7st"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T15",
+      "title": "电学实验与传感器",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 2,
+      "other": 10,
+      "high": true,
+      "isKey": true,
+      "links": [
+        "BV1SY4y1c7Dq",
+        "BV16VR6YZEUy"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T16",
+      "title": "磁场与安培力",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 8,
+      "other": 4,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV1AhxFzpETe",
+        "BV1Ek1jBZExo"
+      ],
+      "formulaCount": 3
+    },
+    {
+      "id": "T17",
+      "title": "洛伦兹力与带电粒子在磁场中的运动",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 12,
+      "other": 0,
+      "high": true,
+      "isKey": true,
+      "links": [
+        "BV1WG4y167gY",
+        "BV1DY4y1u7db"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T18",
+      "title": "带电粒子在组合场、复合场中的运动",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 3,
+      "other": 9,
+      "high": false,
+      "isKey": true,
+      "links": [
+        "BV1RgCmBAEno",
+        "BV1xY4y1T7sJ"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T19",
+      "title": "电磁感应定律与电路",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 12,
+      "other": 0,
+      "high": true,
+      "isKey": true,
+      "links": [
+        "BV1oG4y127Fb",
+        "BV1tg411x7fT"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T20",
+      "title": "电磁感应综合（导轨、线框、能量与动量）",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 9,
+      "other": 3,
+      "high": true,
+      "isKey": true,
+      "links": [
+        "BV11c9RYuEb8",
+        "BV1gN9SYwEUy"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T21",
+      "title": "交变电流、变压器与远距离输电",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 8,
+      "other": 4,
+      "high": true,
+      "isKey": false,
+      "links": [
+        "BV1zM411P7dZ",
+        "BV1v2dpYKEVd"
+      ],
+      "formulaCount": 5
+    },
+    {
+      "id": "T22",
+      "title": "动量定理与动量守恒定律",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 7,
+      "other": 5,
+      "high": false,
+      "isKey": true,
+      "links": [
+        "BV1At4y187H4",
+        "BV1nG411x7N1"
+      ],
+      "formulaCount": 5
+    },
+    {
+      "id": "T23",
+      "title": "碰撞与动量能量综合",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 4,
+      "other": 8,
+      "high": true,
+      "isKey": true,
+      "links": [
+        "BV1k4UaYsEYk",
+        "BV1pd4y1Q7B5"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T24",
+      "title": "机械振动",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 4,
+      "other": 8,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV1R24y1t7Mj",
+        "BV1UKeX6UEKG"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T25",
+      "title": "机械波",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 6,
+      "other": 6,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV1vEcKztEBo",
+        "BV1KYPezYEgP"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T26",
+      "title": "光的折射与全反射",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 7,
+      "other": 5,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV12c411W7rA",
+        "BV1Ns4y127Qa"
+      ],
+      "formulaCount": 3
+    },
+    {
+      "id": "T27",
+      "title": "光学实验与光的波动性",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 2,
+      "other": 10,
+      "high": false,
+      "isKey": false,
+      "links": [
+        "BV16s4y1P7ax",
+        "BV1kr5Cz5ELC"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T28",
+      "title": "分子动理论与气体实验定律",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 7,
+      "other": 5,
+      "high": true,
+      "isKey": false,
+      "links": [
+        "BV1uiLgzYEwM",
+        "BV117411N7AZ"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T29",
+      "title": "热力学定律与理想气体综合",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 5,
+      "other": 7,
+      "high": false,
+      "isKey": true,
+      "links": [
+        "BV1k24y1T7ct",
+        "BV12a4y1g7RM"
+      ],
+      "formulaCount": 4
+    },
+    {
+      "id": "T30",
+      "title": "原子物理与核物理",
+      "choice": 10,
+      "big": 2,
+      "hubeiRelated": 11,
+      "other": 1,
+      "high": true,
+      "isKey": false,
+      "links": [
+        "BV1Au411x7nS",
+        "BV1tiJWzyENv"
+      ],
+      "formulaCount": 5
+    }
+  ],
+  "warnings": [
+    "2 道大题的内嵌选择答案不在 answerContent 中，已在 bundle 中生成 embeddedNoteHtml 补充。"
+  ]
+}
