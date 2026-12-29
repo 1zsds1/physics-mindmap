@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="assets/css/app.css">
   <link rel="stylesheet" href="assets/css/theme-quantum.css">
   <link rel="stylesheet" href="assets/css/bank.css">
+  <link rel="stylesheet" href="assets/css/prefs.css">
 </head>
 <body>
   <a class="skip-link" href="#app">跳到主要内容</a>
@@ -18,6 +19,10 @@
 
   <header class="site-header" id="site-header">
     <div class="header-inner">
+      <button type="button" class="gw-settings-btn" id="gwSettingsBtn" aria-label="打开个性化设置" aria-haspopup="dialog" aria-controls="gwPrefsPanel" aria-expanded="false" title="个性化设置：字号缩放、阅读区宽度、隐藏项、试卷默认打开方式">
+        <span class="gw-gear" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-1.87-.34 1.7 1.7 0 0 0-1.03 1.56V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.11-1.56 1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.7 1.7 0 0 0 .34-1.87 1.7 1.7 0 0 0-1.56-1.03H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.56-1.11 1.7 1.7 0 0 0-.34-1.87l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.7 1.7 0 0 0 1.87.34h.08a1.7 1.7 0 0 0 1.03-1.56V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1.03 1.56 1.7 1.7 0 0 0 1.87-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.7 1.7 0 0 0-.34 1.87v.08a1.7 1.7 0 0 0 1.56 1.03H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51 1.03z"/></svg></span>
+        <span class="gw-settings-label">设置</span>
+      </button>
       <a class="brand" href="#/map" aria-label="格物 · 高中物理真题思维导图 · 首页">
         <span class="brand-seal" aria-hidden="true">格物</span>
         <span class="brand-text">
@@ -60,7 +65,7 @@
       </div>
       <div class="footer-meta">
         <span>题源：<b data-count-hubei>206</b> 道湖北相关 + <b data-count-other>154</b> 道其他高考真题，逐题标注来源与原卷档案链接</span>
-        <span><a class="footer-bank-link" href="#/bank">近十年真题库（2017—2026）</a>：按中国地图与年份检索，独立频道，不替代上面的旧版 360 题；卷级核验、错题库与模考清单独立展示</span>
+        <span><a class="footer-bank-link" href="#/bank">近十年真题库（2017—2026）</a>：按中国地图与年份检索，独立频道，不替代上面的旧版 360 题；卷级核验、收藏夹与模考清单独立展示，收藏夹仅保存在本机浏览器</span>
         <span>网课：<b>60</b> 条 B 站公开课直达 + <b>30</b> 个搜索备用，核验于 <span data-verified-on>2026-12-27</span></span>
         <span>© <span data-current-year>2026</span> 格物 GEWU · 离线可用 · 学习记录仅保存在本机 · <button type="button" class="footer-link" data-action="open-rules">标注口径与题源说明</button></span>
       </div>
@@ -86,6 +91,8 @@
   <script defer src="assets/js/icons.js"></script>
   <script defer src="assets/js/store.js"></script>
   <script defer src="assets/js/mindmap.js"></script>
+  <script defer src="assets/js/prefs.js"></script>
+  <script defer src="assets/js/favorites.js"></script>
   <script defer src="assets/js/bank.js"></script>
   <script defer src="assets/js/app.js"></script>
 </body>

@@ -1,8 +1,8 @@
 /* ==========================================================================
  * 格物 · 近十年高考物理真题库（前端）
  * - 经典脚本，无 fetch / ES module / 外链资源；数据通过 <script> 按需注入，支持 file:// 离线。
- * - 首屏只载入 manifest（+ 地图页的地图脚本）；试卷、核验、瑕疵、模考按需加载。
- * - 作答与判分仅保存在当前页面内存中，不写入旧版学习进度。
+ * - 首屏只载入 manifest（+ 地图页的地图脚本）；试卷、核验、模考按需加载。
+ * - 作答与判分仅保存在当前页面内存中，不写入旧版学习进度；收藏由 favorites.js 保存在本机。
  * ========================================================================== */
 (function () {
   'use strict';
@@ -14,7 +14,6 @@
   var MAP_SRC = 'assets/bank/china-map.js';
   var VERIFY_SRC = 'data/bank/verification.js';
   var MOCK_SRC = 'data/bank/mocks.js';
-  var FLAW_SRC = 'data/bank/flaws.js';
 
   var scripts = {};
   var state = {
@@ -134,9 +133,6 @@
   function getMocks() {
     return loadScript(MOCK_SRC, function () { return win.GEWU_BANK_MOCKS; });
   }
-  function getFlaws() {
-    return loadScript(FLAW_SRC, function () { return win.GEWU_BANK_FLAWS; });
-  }
 
   /* ------------------------------------------------------------------ *
    * 路由与视图切换
@@ -152,10 +148,13 @@
     if (head === 'province' && second) return { name: 'province', params: { pid: second, year: parseYear(third) } };
     if (head === 'national') return { name: 'national', params: { year: parseYear(second) } };
     if (head === 'year') return { name: 'year', params: { year: parseYear(second) } };
-    if (head === 'paper' && second && /^P\d{3}$/.test(second)) return { name: 'paper', params: { id: second } };
+    if (head === 'paper' && second && /^P\d{3}$/.test(second)) {
+      var qIdx = (third === 'q' && parts[3] != null && /^\d+$/.test(String(parts[3]))) ? parseInt(parts[3], 10) : null;
+      return { name: 'paper', params: { id: second, q: qIdx } };
+    }
     if (head === 'topic' && second && /^T\d{2}$/.test(second)) return { name: 'topic', params: { tid: second } };
     if (head === 'mock') return { name: 'mock', params: {} };
-    if (head === 'flaws') return { name: 'flaws', params: { tid: /^T\d{2}$/.test(second || '') ? second : null } };
+    if (head === 'favorites') return { name: 'favorites', params: { folderId: second || null } };
     if (head === 'verify') return { name: 'verify', params: {} };
     return { name: 'notFound', params: { path: parts.join('/') } };
   }
@@ -163,7 +162,7 @@
     var text = '正在加载真题库索引…';
     if (view && view.name === 'paper') text = '正在加载试卷 ' + (view.params.id || '') + ' …';
     else if (view && view.name === 'mock') text = '正在加载精选模考清单…';
-    else if (view && view.name === 'flaws') text = '正在加载错题库…';
+    else if (view && view.name === 'favorites') text = '正在整理我的收藏夹…';
     else if (view && view.name === 'verify') text = '正在加载卷级核验记录…';
     return '<div class="bank-page" data-bank-view="loading"><div class="bank-panel bank-loading" role="status">' +
       '<span class="bank-loading-dot" aria-hidden="true"></span><div><b>' + esc(text) + '</b>' +
@@ -235,7 +234,7 @@
       { key: 'coverage', title: '覆盖与题源', text: n.coverage },
       { key: 'analysis', title: '答案与解析', text: [n.analysis, n.answer].filter(Boolean).join(' ') },
       { key: 'verification', title: '卷级来源核验', text: n.verification },
-      { key: 'flaws', title: '命题瑕疵与错题库', text: n.flaws },
+      { key: 'flaws', title: '命题瑕疵标记', text: n.flaws },
       { key: 'mock', title: '精选模考清单', text: n.mock }
     ].filter(function (x) { return !!x.text; });
   }
@@ -245,6 +244,25 @@
     return '<details class="bank-panel bank-notices"><summary>' + icon('info', 16) + '<span>数据口径与局限说明</span></summary><div class="bank-notice-list">' +
       list.map(function (it) { return '<section class="bank-notice-item"><h3>' + esc(it.title) + '</h3><p>' + esc(it.text) + '</p></section>'; }).join('') +
       '</div></details>';
+  }
+  // 个性化设置（prefs.js）接入点：未加载时退回原卡片/原提示，保持旧行为可用。
+  function paperCardGoHtml() {
+    return (window.GEWU_PREFS && window.GEWU_PREFS.cardGoHtml) ? window.GEWU_PREFS.cardGoHtml() : '查看试卷与解析 <span aria-hidden="true">→</span>';
+  }
+  function paperModeHostHtml() {
+    return (window.GEWU_PREFS && window.GEWU_PREFS.paperModeHtml) ? window.GEWU_PREFS.paperModeHtml() : '';
+  }
+  function favSummary() {
+    if (win.GEWU_FAVS && typeof win.GEWU_FAVS.summary === 'function') {
+      try { return win.GEWU_FAVS.summary(); } catch (e) {}
+    }
+    return { folders: 0, items: 0 };
+  }
+  function favoriteButtonHtml(ctx) {
+    if (win.GEWU_FAVS && typeof win.GEWU_FAVS.buttonHtml === 'function') {
+      try { return win.GEWU_FAVS.buttonHtml(ctx); } catch (e) {}
+    }
+    return '';
   }
   function paperCardHtml(p, m) {
     var tl = topicList(m);
@@ -263,7 +281,7 @@
       '<p class="bank-paper-card-sub">' + esc(p.regionDisplay || p.region) + (p.kind === 'joint' ? ' · 关联 ' + esc((p.provinceNames || []).join('、')) : '') + '</p>' +
       '<div class="bank-paper-card-stats"><span><b>' + p.questionCount + '</b> 题</span><span>选择 ' + p.choiceCount + '</span><span>综合/填空 ' + p.bigCount + '</span>' + (p.figureQuestionCount ? '<span>带图 ' + p.figureQuestionCount + '</span>' : '') + '</div>' +
       '<div class="bank-paper-card-topics">' + chips + more + '</div>' +
-      '<span class="bank-paper-go">查看试卷与解析 <span aria-hidden="true">→</span></span>' +
+      '<span class="bank-paper-go">' + paperCardGoHtml() + '</span>' +
       '</a>';
   }
   function paperGridHtml(papers, m) {
@@ -313,9 +331,7 @@
   function overviewHtml(m, geo) {
     var cov = m.coverage || {};
     var vsum = m.verification || {};
-    var flaws = m.flaws || {};
-    var inBank = flaws.inBank || {};
-    var external = flaws.external || {};
+    var fav = favSummary();
     var missing = (m.provinces || []).filter(function (p) { return !p.paperCount; });
     var yearsDesc = (m.yearsInfo || []).slice().sort(function (a, b) { return b.year - a.year; });
     var provs = (m.provinces || []).slice().sort(function (a, b) {
@@ -370,7 +386,7 @@
           '<div class="bank-hero-actions">' +
             '<button type="button" class="btn btn-primary" data-bank-action="bank-scroll" data-target="bank-map-section">' + icon('map', 16) + '<span>地图找题</span></button>' +
             '<a class="btn btn-ghost" href="#/bank/year/2026">' + icon('clock', 15) + '<span>按年份检索</span></a>' +
-            '<a class="btn btn-ghost" href="#/bank/flaws">' + icon('alert', 15) + '<span>错题库</span></a>' +
+            '<a class="btn btn-ghost" href="#/bank/favorites" data-fav-hero-link>' + icon('star', 15) + '<span>我的收藏' + (fav.items ? ' · ' + fav.items : '') + '</span></a>' +
             '<a class="btn btn-ghost" href="#/bank/verify">' + icon('checkCircle', 15) + '<span>核验与来源</span></a>' +
           '</div>' +
           '<div class="bank-hero-tags"><span>' + icon('layers', 13) + ' 6 大模块 · 30 考点</span><span>' + icon('book', 13) + ' 全国卷单独入口</span><span>' + icon('compass', 13) + ' 联合卷关联多省</span><span>' + icon('checkCircle', 13) + ' 纯静态 · 离线可用</span></div>' +
@@ -399,14 +415,14 @@
         '<div class="bank-province-grid">' + provTiles + '</div>' +
       '</section>' +
       '<section class="bank-section" id="bank-topics" aria-labelledby="bank-topics-heading">' +
-        '<div class="bank-section-head"><div><span class="bank-kicker">30 TOPICS</span><h2 class="bank-section-title" id="bank-topics-heading">按 30 个考点速查</h2><p class="bank-section-desc">沿用旧版 30 考点体系；每道真题按归档章节/考点映射到唯一主考点，可继续使用原有的思维导图与知识梳理。</p></div><a class="btn btn-ghost bank-section-link" href="#/bank/flaws">查看考点瑕疵统计 ' + icon('arrowRight', 14) + '</a></div>' +
+        '<div class="bank-section-head"><div><span class="bank-kicker">30 TOPICS</span><h2 class="bank-section-title" id="bank-topics-heading">按 30 个考点速查</h2><p class="bank-section-desc">沿用旧版 30 考点体系；每道真题按归档章节/考点映射到唯一主考点，可继续使用原有的思维导图与知识梳理。</p></div></div>' +
         '<div class="bank-module-grid">' + moduleHtml + '</div>' +
       '</section>' +
       '<section class="bank-section" aria-labelledby="bank-more-heading">' +
-        '<div class="bank-section-head"><div><span class="bank-kicker">MORE</span><h2 class="bank-section-title" id="bank-more-heading">模考 · 错题库 · 核验</h2><p class="bank-section-desc">模考只提供清单；错题库是命题瑕疵库，不是个人错题本；核验只到卷级与抽检，不等同官方认证。</p></div></div>' +
+        '<div class="bank-section-head"><div><span class="bank-kicker">MORE</span><h2 class="bank-section-title" id="bank-more-heading">模考 · 收藏夹 · 核验</h2><p class="bank-section-desc">模考只提供清单；收藏夹把想二刷的题目集中起来，一道题可同时放进多个夹；核验只到卷级与抽检，不等同官方认证。</p></div></div>' +
         '<div class="bank-feature-grid">' +
           '<a class="bank-card bank-feature-card is-mock" href="#/bank/mock"><span class="bank-feature-ico">' + icon('book', 20) + '</span><span class="bank-feature-kicker">MOCK EXAMS</span><h3>精选优秀模考</h3><p>名校联考与地市统考清单，标明届别、省份与公开来源。共 ' + ((m.mocks && m.mocks.count) || 0) + ' 套。</p><div class="bank-feature-meta"><span class="bank-chip is-warn">仅清单级核验</span><span class="bank-chip">题目未录入</span><span class="bank-chip">不可在线作答</span></div><span class="bank-feature-go">查看模考清单 →</span></a>' +
-          '<a class="bank-card bank-feature-card is-flaws" href="#/bank/flaws"><span class="bank-feature-ico">' + icon('alert', 20) + '</span><span class="bank-feature-kicker">FLAW LIBRARY</span><h3>错题库 · 命题瑕疵</h3><p>有公开证据的命题瑕疵与未证实争议。库内 ' + (inBank.total || 0) + ' 条（已确认 ' + (inBank.confirmed || 0) + ' / 疑似 ' + (inBank.suspected || 0) + '），库外线索 ' + (external.total || 0) + ' 条；按 30 考点统计。</p><div class="bank-feature-meta"><span class="bank-chip is-bad">已确认 ' + (inBank.confirmed || 0) + '</span><span class="bank-chip is-warn">疑似 ' + (inBank.suspected || 0) + '</span><span class="bank-chip">库外线索 ' + (external.total || 0) + '</span></div><span class="bank-feature-go">进入错题库 →</span></a>' +
+          '<a class="bank-card bank-feature-card is-favs" href="#/bank/favorites" data-fav-entry><span class="bank-feature-ico">' + icon('star', 20) + '</span><span class="bank-feature-kicker">MY FAVORITES</span><h3>我的收藏夹</h3><p>把想二刷的题目收进收藏夹，一道题可以同时放进多个夹；收藏夹里的每道题都能一键跳回原卷对应题。当前有 <b>' + fav.folders + '</b> 个收藏夹、已收藏 <b>' + fav.items + '</b> 道题。</p><div class="bank-feature-meta"><span class="bank-chip is-ok">收藏夹 ' + fav.folders + ' 个</span><span class="bank-chip">已收藏 ' + fav.items + ' 题</span><span class="bank-chip">仅保存在本机</span></div><span class="bank-feature-go">打开我的收藏 →</span></a>' +
           '<a class="bank-card bank-feature-card is-verify" href="#/bank/verify"><span class="bank-feature-ico">' + icon('checkCircle', 20) + '</span><span class="bank-feature-kicker">VERIFICATION</span><h3>卷级来源核验</h3><p>每套已核验试卷至少 2 个独立公开来源；共 ' + (vsum.verifiedPapers || 0) + ' 套已核验，' + (vsum.unverifiedPapers || 0) + ' 套来源待核验。来源均为第三方公开网页。</p><div class="bank-feature-meta"><span class="bank-chip is-ok">多源核验 ' + (vsum.verifiedPapers || 0) + '</span><span class="bank-chip">待核验 ' + (vsum.unverifiedPapers || 0) + '</span><span class="bank-chip">抽检 15/15 一致</span></div><span class="bank-feature-go">查看核验记录 →</span></a>' +
         '</div>' +
       '</section>' +
@@ -535,7 +551,7 @@
     }).join('');
     var flawHtml = '';
     if (fl && (fl.total || fl.externalLeads)) {
-      flawHtml = '<section class="bank-panel bank-topic-flaw"><div><span class="bank-kicker">FLAW ALERT</span><h3>本考点相关命题瑕疵</h3><p>库内瑕疵 <b>' + (fl.total || 0) + '</b> 条（已确认 ' + (fl.confirmed || 0) + ' / 疑似 ' + (fl.suspected || 0) + '），另有库外线索 <b>' + (fl.externalLeads || 0) + '</b> 条。' + (fl.externalLeads ? '库外线索不属于题库已收录题目，不参与统计。' : '') + '</p></div><a class="btn btn-ghost" href="#/bank/flaws/' + esc(tid) + '">查看本考点瑕疵与证据 ' + icon('arrowRight', 14) + '</a></section>';
+      flawHtml = '<section class="bank-panel bank-topic-flaw"><div><span class="bank-kicker">FLAW MARKERS</span><h3>本考点相关命题瑕疵</h3><p>库内标记 <b>' + (fl.total || 0) + '</b> 条（已确认 ' + (fl.confirmed || 0) + ' / 疑似 ' + (fl.suspected || 0) + '），另有库外线索 <b>' + (fl.externalLeads || 0) + '</b> 条。' + (fl.externalLeads ? '库外线索不属于题库已收录题目，不参与统计。' : '') + '题目保留原貌并单独标记，本页仅提供考点统计。</p></div></section>';
     }
     var html = '<div class="bank-page" data-bank-view="topic" data-bank-topic="' + esc(tid) + '" style="--mc:' + esc(mod.color) + ';--mt:' + esc(mod.tint) + '">' +
       crumbHtml([{ label: '真题库', href: '#/bank' }, { label: '30 考点' }, { label: tid + ' ' + t.title }]) +
@@ -567,6 +583,20 @@
       };
       setView(app, 'paper', paperHtml(paper, m), paper.shortTitle || paper.title || id);
       updatePaperToolbar();
+      if (view.params && view.params.q != null) {
+        var qi = parseInt(view.params.q, 10);
+        var qs = paper.questions || [];
+        if (qi >= 0 && qi < qs.length) {
+          setTimeout(function () {
+            if (seq !== state.seq) return;
+            var target = doc.getElementById('bq-' + qi);
+            if (target) {
+              target.classList.add('is-fav-target');
+              scrollToEl(target, true, 'start');
+            }
+          }, 130);
+        }
+      }
     });
   }
   function currentPaperRuntime() {
@@ -632,7 +662,7 @@
   function qFlagHtml(q) {
     if (!q.flaw) return '';
     var short = flawShort(q.flaw, false);
-    return '<div class="bank-q-flag is-' + esc(q.flaw.status) + '" role="note">' + icon('alert', 16) + '<div><b>' + esc(short) + '</b>：' + esc(q.flaw.title || '') + ' <a href="#/bank/flaws/' + esc(q.topicId || '') + '">查看证据与说明 →</a></div></div>';
+    return '<div class="bank-q-flag is-' + esc(q.flaw.status) + '" role="note">' + icon('alert', 16) + '<div><b>' + esc(short) + '</b>：' + esc(q.flaw.title || '') + ' <span class="bank-q-flag-note">题目保留原貌并单独标记。</span></div></div>';
   }
   function optionsHtml(q, selected, submitted) {
     var ans = correctLetters(q);
@@ -680,10 +710,15 @@
     var status = submitted ? judgeChoice(q, selected) : null;
     var chosen = chosenLetters(q, selected);
     var isChoice = !!q.isChoice;
-    var head = '<div class="q-head"><div class="q-head-tags"><span class="q-index">' + (isChoice ? '选择题' : '综合大题') + ' ' + pad2(idx + 1) + '</span><span class="q-type">' + esc(q.type || (isChoice ? '选择题' : '综合题')) + '</span>' + (q.score ? '<span class="q-score">' + esc(String(q.score)) + ' 分</span>' : '') + '<span class="q-diff">' + starsHtml(q.stars) + '<span>' + esc(q.difficulty || '') + '</span></span></div><span class="q-id" title="归档题号">归档 ' + esc(String(q.number)) + '</span></div>';
+    var favCtx = {
+      qid: q.id, paperId: paper.id, title: paper.title || paper.shortTitle || '', shortTitle: paper.shortTitle || paper.title || '',
+      year: paper.year, index: idx, number: q.number, type: q.type || (isChoice ? '选择题' : '综合题'), isChoice: isChoice,
+      topicId: q.topicId || '', topicTitle: t ? (t.mapTitle || t.title) : '', stemHtml: q.stemHtml || ''
+    };
+    var head = '<div class="q-head"><div class="q-head-tags"><span class="q-index">' + (isChoice ? '选择题' : '综合大题') + ' ' + pad2(idx + 1) + '</span><span class="q-type">' + esc(q.type || (isChoice ? '选择题' : '综合题')) + '</span>' + (q.score ? '<span class="q-score">' + esc(String(q.score)) + ' 分</span>' : '') + '<span class="q-diff">' + starsHtml(q.stars) + '<span>' + esc(q.difficulty || '') + '</span></span></div><div class="q-head-side">' + favoriteButtonHtml(favCtx) + '<span class="q-id" title="归档题号">归档 ' + esc(String(q.number)) + '</span></div></div>';
     var metaRow = '<div class="q-source-row bank-q-meta"><a class="bank-topic-tag" href="#/bank/topic/' + esc(q.topicId) + '" style="--mc:' + esc(color) + '">' + esc(q.topicId) + ' · ' + esc(t ? (t.mapTitle || t.title) : '考点') + '</a>' +
       (q.secondaryTopicId ? '<span class="bank-topic-tag is-soft">副考点 ' + esc(q.secondaryTopicId) + '</span>' : '') +
-      (q.flaw ? '<a class="bank-flaw-badge is-' + esc(q.flaw.status) + '" href="#/bank/flaws/' + esc(q.topicId) + '">' + icon('alert', 12) + '<span>' + esc(flawShort(q.flaw, false)) + '</span></a>' : '') +
+      (q.flaw ? '<span class="bank-flaw-badge is-' + esc(q.flaw.status) + '">' + icon('alert', 12) + '<span>' + esc(flawShort(q.flaw, false)) + '</span></span>' : '') +
       '<span class="bank-q-source-text">' + esc(paper.shortTitle || paper.title) + '</span></div>';
     var start = '<article class="q-card card bank-q" id="bq-' + idx + '" data-bank-qid="' + esc(q.id) + '" data-bank-index="' + idx + '" tabindex="-1" style="--mc:' + esc(color) + ';--mt:' + esc(tint) + '">' +
       head + metaRow + qFlagHtml(q) + '<div class="q-stem rich-content">' + q.stemHtml + '</div>';
@@ -735,7 +770,7 @@
     var flawAlert = '';
     if (paper.flaws && paper.flaws.total) {
       var fc = paper.flaws.confirmed || 0, fs = paper.flaws.suspected || 0;
-      flawAlert = '<a class="bank-alert is-warn" href="#/bank/flaws"><span class="bank-alert-ico">' + icon('alert', 17) + '</span><div><b>本卷有 ' + paper.flaws.total + ' 条命题瑕疵记录</b><span>已确认 ' + fc + ' 条、疑似 ' + fs + ' 条。题目保留原貌并单独标记；点击查看证据与口径 →</span></div></a>';
+      flawAlert = '<div class="bank-alert is-warn" role="note"><span class="bank-alert-ico">' + icon('alert', 17) + '</span><div><b>本卷有 ' + paper.flaws.total + ' 条命题瑕疵记录</b><span>已确认 ' + fc + ' 条、疑似 ' + fs + ' 条。题目保留原貌并单独标记，不作删改。</span></div></div>';
     }
     var archived = '<span class="bank-archived">归档文件：<code>' + esc(paper.archivePath || '') + '</code></span>';
     var notices = noticesHtml(m);
@@ -745,8 +780,10 @@
         '<p class="bank-lead">共 <b>' + paper.questionCount + ' 题</b>：选择 ' + paper.choiceCount + ' 题（可在线自测）、综合/填空/实验 ' + paper.bigCount + ' 题（先独立作答再核对）。每题均附参考答案与详细解析；题号为归档题号，不是官方卷面题号。</p>' +
         '<div class="bank-hero-tags">' + tags + '</div>' +
         '<div class="bank-hero-actions"><button type="button" class="btn btn-primary" data-bank-action="bank-scroll" data-target="bank-paper-body">' + icon('play', 15) + '<span>开始答题</span></button>' +
+          '<button type="button" class="btn btn-ghost gw-doc-btn" data-gw-download-doc="' + esc(paper.id) + '" data-gw-doc-title="' + esc(paper.title) + '" aria-label="下载 ' + esc(paper.title) + ' 的 Word 文档">' + icon('download', 15) + '<span>下载 Word 文档</span></button>' +
           '<a class="btn btn-ghost" href="#/bank/year/' + paper.year + '">' + icon('clock', 15) + '<span>同年其他试卷</span></a>' +
           '<a class="btn btn-ghost" href="' + esc(safeUrl(paper.archiveUrl)) + '" target="_blank" rel="noopener noreferrer">' + icon('external', 14) + '<span>原卷归档</span></a></div>' +
+        '<div class="gw-paper-mode" data-gw-paper-mode>' + paperModeHostHtml() + '</div>' +
         '<div class="bank-paper-hero-meta">' + archived + '</div></div></section>' +
       flawAlert + verificationDetailHtml(paper) +
       '<div class="bank-inline-note">' + icon('info', 15) + '<div><b>作答说明：</b>作答与判分仅保存在当前页面的内存中，不保存、不上传，也不计入旧版学习进度，刷新即重置。多选题只有全部选对才判正确，漏选自测标为“漏选”；实际评分细则以当年考试说明为准。填空/实验与综合题不自动判分，请核对参考答案自评。</div></div>' +
@@ -874,128 +911,6 @@
   }
 
   /* ------------------------------------------------------------------ *
-   * 错题库（命题瑕疵库）
-   * ------------------------------------------------------------------ */
-  function flawEvidenceHtml(it) {
-    var ev = it.evidence || [];
-    var srcNote = it.source && it.source.note ? '<p class="bank-meta"><b>记录关联：</b>' + esc(it.source.note) + '</p>' : '';
-    if (!ev.length) return srcNote;
-    return '<details class="bank-flaw-evidence" open><summary>' + icon('book', 14) + '<span>公开证据 ' + ev.length + ' 条</span></summary><ol>' + ev.map(function (e) {
-      return '<li><a href="' + esc(safeUrl(e.url)) + '" target="_blank" rel="noopener noreferrer">' + esc(e.title || e.site || e.url) + '</a>' +
-        '<div class="bank-meta">' + esc([e.site, e.accessedAt].filter(Boolean).join(' · ')) + '</div>' +
-        (e.quote ? '<blockquote>' + esc(e.quote) + '</blockquote>' : '') +
-        (e.accessNote ? '<p class="bank-meta">' + esc(e.accessNote) + '</p>' : '') + '</li>';
-    }).join('') + '</ol>' + srcNote + '</details>';
-  }
-  function flawItemHtml(it, m, external) {
-    var status = it.status || 'suspected';
-    var short = flawShort(it, external);
-    var paper = null;
-    if (!external && it.paperKey) (m.papers || []).forEach(function (p) { if (p.file === it.paperKey) paper = p; });
-    var topics = (it.topicHint || []).map(function (tid) {
-      var t = topicOf(m, tid);
-      return t ? '<a class="bank-topic-pill" href="#/bank/topic/' + esc(tid) + '">' + esc(tid) + ' ' + esc(t.mapTitle || t.title) + '</a>' : '<span class="bank-topic-pill">' + esc(tid) + '</span>';
-    }).join('');
-    var s = external ? 'is-external' : status === 'confirmed' ? 'is-confirmed' : 'is-suspected';
-    var paperLine = '<span>' + esc(it.paperLabel || '') + '</span>';
-    var link = '';
-    if (external) link = '<span class="bank-chip">库外线索 · 未收录</span>';
-    else if (paper) link = '<a class="bank-flaw-paper-link" href="#/bank/paper/' + esc(paper.id) + '">前往试卷核对原题 →</a>';
-    else link = '<span class="bank-chip">库内题目</span>';
-    return '<article class="bank-flaw-card ' + s + '" data-flaw-id="' + esc(it.id) + '" data-flaw-status="' + esc(status) + '" data-flaw-external="' + (external ? '1' : '0') + '">' +
-      '<div class="bank-flaw-head"><div class="bank-flaw-badges"><span class="bank-flaw-badge is-' + esc(status) + '">' + (status === 'confirmed' ? icon('alert', 13) + '<span>已确认</span>' : icon('alert', 13) + '<span>疑似 / 待核实</span>') + '</span>' + (external ? '<span class="bank-chip">库外线索 · 未收录</span>' : '<span class="bank-chip is-ok">库内已收录题目</span>') + '<span class="bank-chip">' + esc(it.issueType || '') + '</span>' + (it.issueSubtype ? '<span class="bank-meta">' + esc(it.issueSubtype) + '</span>' : '') + '</div><span class="bank-flaw-year">' + esc(it.year || '') + '</span></div>' +
-      '<h3 class="bank-flaw-title">' + esc(it.title || '') + '</h3>' +
-      '<p class="bank-flaw-paper">' + paperLine + '</p>' +
-      (it.summary ? '<p class="bank-flaw-summary">' + esc(it.summary) + '</p>' : '') +
-      (it.claim ? '<div class="bank-flaw-claim"><b>核查要点 / 争议焦点</b><p>' + esc(it.claim) + '</p></div>' : '') +
-      '<div class="bank-flaw-statusline"><b>状态口径：</b>' + esc(it.statusLabel || short) + '</div>' +
-      '<div class="bank-flaw-topics"><span class="bank-meta">关联考点</span>' + topics + '</div>' +
-      flawEvidenceHtml(it) +
-      '<div class="bank-flaw-foot">' + link + (external ? '<span class="bank-meta">不属于已收录题库题目，不计入考点统计与错题库统计。</span>' : '') + '</div>' +
-      '</article>';
-  }
-  function renderFlaws(view, m, seq, app) {
-    return getFlaws().then(function (data) {
-      if (seq !== state.seq) return;
-      var tid = view.params.tid;
-      var topicRow = null;
-      if (tid) {
-        ((m.flaws && m.flaws.topics) || []).forEach(function (x) { if (x.id === tid) topicRow = x; });
-        if (!topicRow) { setView(app, 'notFound', notFoundHtml(m, '未找到该考点。'), '未找到页面'); return; }
-      }
-      var items = (data.items || []).slice();
-      var external = (data.externalItems || []).slice();
-      if (tid) {
-        items = items.filter(function (it) { return (topicRow.itemIds || []).indexOf(it.id) >= 0; });
-        external = external.filter(function (it) { return (topicRow.externalLeadIds || []).indexOf(it.id) >= 0; });
-      }
-      var stats = data.stats || {};
-      var meta = data.meta || {};
-      var pending = (m.flaws && m.flaws.pendingMaterials) || {};
-      var topics = ((m.flaws && m.flaws.topics) || []).slice();
-      var ranked = topics.filter(function (x) { return x.total > 0 || x.externalLeads > 0; }).sort(function (a, b) {
-        if (b.total !== a.total) return b.total - a.total;
-        if ((b.confirmed || 0) !== (a.confirmed || 0)) return (b.confirmed || 0) - (a.confirmed || 0);
-        if ((b.suspected || 0) !== (a.suspected || 0)) return (b.suspected || 0) - (a.suspected || 0);
-        if ((b.externalLeads || 0) !== (a.externalLeads || 0)) return (b.externalLeads || 0) - (a.externalLeads || 0);
-        return a.order - b.order;
-      });
-      var maxTotal = 1;
-      ranked.forEach(function (x) { if (x.total > maxTotal) maxTotal = x.total; });
-      var rankHtml = ranked.map(function (x, i) {
-        var pct = x.total ? Math.max(8, Math.round((x.total || 0) / maxTotal * 100)) : 0;
-        var module = moduleList(m)[x.moduleId];
-        return '<a class="bank-flaw-rank-row' + (tid === x.id ? ' is-active' : '') + '" href="#/bank/flaws/' + esc(x.id) + '" style="--mc:' + esc(module ? module.color : '#0e5a86') + '">' +
-          '<span class="bank-flaw-rank-no">' + pad2(i + 1) + '</span>' +
-          '<span class="bank-flaw-rank-name"><b>' + esc(x.id) + ' · ' + esc(x.title) + '</b><span class="bank-meta">已确认 ' + (x.confirmed || 0) + ' · 疑似 ' + (x.suspected || 0) + ' · 库外线索 ' + (x.externalLeads || 0) + '</span></span>' +
-          '<span class="bank-flaw-rank-bar"><i style="width:' + pct + '%"></i></span>' +
-          '<span class="bank-flaw-rank-count">' + (x.total || 0) + '<small>' + (!x.total && x.externalLeads ? '库外线索 ' + x.externalLeads : '条库内') + '</small></span></a>';
-      }).join('');
-      var allRows = topics.slice().sort(function (a, b) { return a.order - b.order; }).map(function (x) {
-        return '<tr' + (tid === x.id ? ' class="is-active"' : '') + '><td>' + esc(x.id) + '</td><td><a href="#/bank/flaws/' + esc(x.id) + '">' + esc(x.title) + '</a></td><td>' + (x.confirmed || 0) + '</td><td>' + (x.suspected || 0) + '</td><td>' + (x.total || 0) + '</td><td>' + (x.externalLeads || 0) + '</td></tr>';
-      }).join('');
-      var inBankItems = items.filter(function (it) { return it.status === 'confirmed'; }).concat(items.filter(function (it) { return it.status !== 'confirmed'; }));
-      var statsCards = [
-        { n: stats.recordsConfirmed || 0, label: '库内 · 已确认', cls: 'is-confirmed', sub: '权威多源 / 可独立复算；非官方勘误' },
-        { n: stats.recordsSuspected || 0, label: '库内 · 疑似 / 待核实', cls: 'is-suspected', sub: '有公开文献讨论或表述歧义' },
-        { n: stats.externalLeads || 0, label: '库外线索 · 未收录', cls: 'is-external', sub: '仅供后续扩充，不参与统计' },
-        { n: pending.answerFromBlanks || 0, label: '答案取自题干（材料待补）', cls: 'is-pending', sub: '非命题瑕疵，不计入错题库' },
-        { n: pending.analysisSupplemented || 0, label: '编者补写解析（材料待补）', cls: 'is-pending', sub: '非命题瑕疵，不计入错题库' }
-      ].map(function (x) {
-        return '<div class="bank-stat bank-flaw-stat ' + x.cls + '"><b>' + x.n + '</b><span>' + esc(x.label) + '</span><small>' + esc(x.sub) + '</small></div>';
-      }).join('');
-      var filterBar = '<div class="bank-filter-row" role="group" aria-label="错题库视图"><a class="bank-chip' + (!tid ? ' is-active' : '') + '" href="#/bank/flaws">全部考点 <span class="count">' + (data.items || []).length + '</span></a>' +
-        ranked.map(function (x) { return chipLink(x.id + ' ' + (x.title.length > 10 ? x.title.slice(0, 10) + '…' : x.title), '#/bank/flaws/' + x.id, tid === x.id, x.total || x.externalLeads); }).join('') + '</div>';
-      var html = '<div class="bank-page" data-bank-view="flaws" data-bank-topic-filter="' + esc(tid || '') + '">' +
-        crumbHtml([{ label: '真题库', href: '#/bank' }, { label: '错题库（命题瑕疵）' }].concat(tid ? [{ label: tid }] : [])) +
-        '<section class="bank-hero bank-subpage-hero"><div class="bank-hero-copy"><span class="bank-kicker">FLAW LIBRARY · 命题瑕疵库</span><h1>错题库 · 命题瑕疵与争议</h1>' +
-          '<p class="bank-lead">这里的“错题库”不是个人错题本，而是<b>命题瑕疵库</b>：收录有公开证据的命题瑕疵与未证实争议，并按 30 考点统计“问题较多的考点”。<b>已确认</b> = 权威多源 / 可独立复算，<b>不是考试院官方勘误</b>；本项目 2017—2026 未检索到官方勘误。只列有公开证据的题目，没有证据的题目不标记。</p>' +
-          '<div class="bank-hero-actions"><a class="btn btn-ghost" href="#/bank">' + icon('map', 15) + '<span>返回真题库地图</span></a><a class="btn btn-ghost" href="#/bank/mock">' + icon('book', 15) + '<span>精选模考清单</span></a></div></div></section>' +
-        '<div class="bank-stats bank-flaw-stats">' + statsCards + '</div>' +
-        (tid ? '<div class="bank-filter-block"><div class="bank-filter-label">当前筛选：' + esc(tid) + ' · ' + esc(topicRow.title) + '</div>' + filterBar + '</div>' : '<div class="bank-filter-block"><div class="bank-filter-label">按考点筛选</div>' + filterBar + '</div>') +
-        (tid && !items.length && !external.length ? '<div class="bank-empty bank-empty-rich"><b>' + esc(tid) + ' 没有已记录的有公开证据的命题瑕疵</b><p>这不代表该考点题目"绝对无误"，只表示目前没有检索到有公开文献/多源证据的瑕疵记录。可 <a href="#/bank/flaws">查看全部错题库</a> 或 <a href="#/bank/topic/' + esc(tid) + '">进入该考点题目</a>。</p></div>' : '') +
-        '<section class="bank-section" id="bank-flaw-inbank"><div class="bank-section-head"><div><span class="bank-kicker">IN BANK</span><h2 class="bank-section-title">库内命题瑕疵 <span class="bank-group-count">' + inBankItems.length + ' 条</span></h2><p class="bank-section-desc">均为题库已收录题目，原题保留并标记；点击可进入原卷核对。' + (tid ? '当前仅显示 ' + esc(tid) + ' 相关记录。' : '按“已确认 → 疑似”排序。') + '</p></div></div>' +
-          (inBankItems.length ? '<div class="bank-flaw-list">' + inBankItems.map(function (it) { return flawItemHtml(it, m, false); }).join('') + '</div>' : '<div class="bank-empty">暂无符合条件的库内瑕疵记录。</div>') + '</section>' +
-        '<section class="bank-section" id="bank-flaw-external"><div class="bank-section-head"><div><span class="bank-kicker">EXTERNAL LEADS</span><h2 class="bank-section-title">库外线索 <span class="bank-group-count">' + external.length + ' 条</span></h2><p class="bank-section-desc">题库未收录这些试卷/题目，因此仅作线索展示，不计入题目、考点与错题库统计，也不参与任何推荐。“库外线索 · 未收录”为灰色独立状态。</p></div></div>' +
-          (external.length ? '<div class="bank-flaw-list">' + external.map(function (it) { return flawItemHtml(it, m, true); }).join('') + '</div>' : '<div class="bank-empty">暂无符合条件的库外线索。</div>') + '</section>' +
-        '<section class="bank-section" id="bank-flaw-topics"><div class="bank-section-head"><div><span class="bank-kicker">BY TOPIC</span><h2 class="bank-section-title">按 30 考点统计：哪些考点有命题瑕疵记录</h2><p class="bank-section-desc">按主考点（主映射）统计库内瑕疵；库外线索按其线索考点单列，不计入库内合计。共 ' + topics.filter(function (x) { return x.total > 0; }).length + ' 个考点有库内瑕疵记录、' + topics.filter(function (x) { return x.externalLeads > 0; }).length + ' 个考点有库外线索。' + (tid ? '点击其他考点可筛选。' : '点击行可筛选该考点。') + '</p></div></div>' +
-          '<div class="bank-flaw-rank-list">' + (rankHtml || '<div class="bank-empty">暂无有记录的考点。</div>') + '</div>' +
-          '<details class="bank-panel bank-flaw-table-wrap"><summary>' + icon('list', 15) + '<span>查看全部 30 个考点的完整计数表</span></summary><div class="bank-table-scroll"><table class="bank-flaw-table"><thead><tr><th>考点</th><th>考点名称</th><th>已确认</th><th>疑似</th><th>库内合计</th><th>库外线索</th></tr></thead><tbody>' + allRows + '</tbody></table></div></details>' +
-          '<p class="bank-footnote">统计口径：一条瑕疵记录对应一道题；若同一题涉及多个考点，按题库主考点计入 1 次，其余为关联考点，不重复计数。库外线索不参与统计。因此“错得多的考点”只表示目前有公开证据的命题瑕疵记录数，不等于该考点题目错误率或考生得分率。</p>' +
-        '</section>' +
-        '<section class="bank-panel bank-notices bank-flaw-method"><h2 class="bank-title">错题库口径与审计</h2><div class="bank-notice-list">' +
-          '<section class="bank-notice-item"><h3>状态图例</h3><p><b>已确认：</b>' + esc(meta.confirmedNote || '') + '</p><p><b>疑似 / 待核实：</b>' + esc(meta.suspectedNote || '') + '</p><p><b>库外线索：</b>' + esc(meta.externalNote || '') + '</p></section>' +
-          '<section class="bank-notice-item"><h3>为什么不是“个人错题本”</h3><p>' + esc(meta.disclaimer || '') + '</p></section>' +
-          '<section class="bank-notice-item"><h3>程序审计与材料待补</h3><p>' + esc((data.audit && data.audit.note) || '') + ' 共审计 ' + esc(String((m.coverage && m.coverage.questionCount) || 0)) + ' 道题；未发现答案与解析结论相反的硬伤。</p><p>' + esc(meta.pendingMaterialsNote || '') + '</p></section>' +
-          (meta.editorReview ? '<section class="bank-notice-item"><h3>编者复核</h3><p>' + esc(meta.editorReview) + '</p></section>' : '') +
-          '<section class="bank-notice-item"><h3>检索与证据范围</h3><p>' + esc(data.scopeNote || '') + '</p></section>' +
-        '</div></section>' +
-        '<div class="bank-page-end"><a class="btn btn-ghost" href="#/bank">' + icon('arrowLeft', 14) + '<span>返回真题库地图</span></a></div></div>';
-      setView(app, 'flaws', html, tid ? '错题库 · ' + tid : '错题库 · 命题瑕疵与争议');
-    });
-  }
-
-  /* ------------------------------------------------------------------ *
    * 卷级核验页
    * ------------------------------------------------------------------ */
   function renderVerify(view, m, seq, app) {
@@ -1035,7 +950,7 @@
         crumbHtml([{ label: '真题库', href: '#/bank' }, { label: '卷级来源核验' }]) +
         '<section class="bank-hero bank-subpage-hero"><div class="bank-hero-copy"><span class="bank-kicker">VERIFICATION · 卷级多源互证</span><h1>卷级来源核验</h1>' +
           '<p class="bank-lead">共 <b>' + (sum.totalPapers || (m.papers || []).length) + ' 套</b>试卷：<b>' + (sum.verifiedPapers || verified.length) + ' 套</b>完成卷级多源核验，<b>' + (sum.unverifiedPapers || unverified.length) + ' 套</b>标为“来源待核验”。核验只到<b>卷级来源互证与少量抽检</b>，不是逐题三源核对；所有来源均为第三方公开网页，<b>未取得考试院官方原卷/答案</b>，“多源核验”不等于官方认证。</p>' +
-          '<div class="bank-hero-actions"><a class="btn btn-ghost" href="#/bank">' + icon('map', 15) + '<span>返回真题库地图</span></a><a class="btn btn-ghost" href="#/bank/flaws">' + icon('alert', 15) + '<span>查看错题库</span></a></div></div></section>' +
+          '<div class="bank-hero-actions"><a class="btn btn-ghost" href="#/bank">' + icon('map', 15) + '<span>返回真题库地图</span></a></div></div></section>' +
         '<div class="bank-stats">' + stats + '</div>' +
         '<a class="bank-alert is-warn" href="#/bank/verify"><span class="bank-alert-ico">' + icon('alert', 17) + '</span><div><b>核验边界</b><span>' + esc(methodText) + '</span></div></a>' +
         '<section class="bank-section"><div class="bank-section-head"><div><span class="bank-kicker">VERIFIED · ' + verified.length + ' PAPERS</span><h2 class="bank-section-title">已完成卷级多源核验的试卷</h2><p class="bank-section-desc">点击展开可查看每个公开来源的标题、类型、核查证据、抽检记录与说明。来源均为第三方公开页面，部分仅检索索引级证据（页面可能被反爬、需登录或为图片版）。</p></div></div>' +
@@ -1051,6 +966,20 @@
         '<div class="bank-page-end"><a class="btn btn-ghost" href="#/bank">' + icon('arrowLeft', 14) + '<span>返回真题库地图</span></a></div></div>';
       setView(app, 'verify', html, '卷级来源核验');
     });
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 我的收藏夹页（状态与弹窗由 favorites.js 管理）
+   * ------------------------------------------------------------------ */
+  function renderFavorites(view, m, seq, app) {
+    if (seq !== state.seq) return;
+    if (!(win.GEWU_FAVS && typeof win.GEWU_FAVS.pageHtml === 'function')) {
+      setView(app, 'favorites', '<div class="bank-page" data-bank-view="favorites">' + notFoundHtml(m, '收藏脚本尚未加载，请刷新页面后重试。') + '</div>', '我的收藏夹');
+      return;
+    }
+    var page = win.GEWU_FAVS.pageHtml(m, view.params && view.params.folderId);
+    setView(app, 'favorites', page.html, page.title || '我的收藏夹');
+    if (typeof win.GEWU_FAVS.hydrate === 'function') win.GEWU_FAVS.hydrate(app);
   }
 
   /* ------------------------------------------------------------------ *
@@ -1084,7 +1013,7 @@
       if (view.name === 'topic') return renderTopic(view, manifest, seq, app);
       if (view.name === 'paper') return renderPaper(view, manifest, seq, app);
       if (view.name === 'mock') return renderMock(view, manifest, seq, app);
-      if (view.name === 'flaws') return renderFlaws(view, manifest, seq, app);
+      if (view.name === 'favorites') return renderFavorites(view, manifest, seq, app);
       if (view.name === 'verify') return renderVerify(view, manifest, seq, app);
       setView(app, 'notFound', notFoundHtml(manifest, '未找到该页面。'), '未找到页面');
     }).catch(function (err) {
@@ -1096,6 +1025,13 @@
     state.seq++;
     state.paper = null;
     state.viewName = null;
+  }
+  function refresh() {
+    if (!state.lastRoute) return;
+    if (win.GEWU_FAVS && typeof win.GEWU_FAVS.refreshButtons === 'function') {
+      win.GEWU_FAVS.refreshButtons();
+    }
+    if (state.viewName === 'favorites') render(state.lastRoute, {});
   }
   function handleClick(e) {
     var t = e.target;
@@ -1218,5 +1154,5 @@
     return false;
   }
 
-  win.GEWU_BANK = { render: render, handleClick: handleClick, cancel: cancel, version: '1.0.0' };
+  win.GEWU_BANK = { render: render, handleClick: handleClick, cancel: cancel, refresh: refresh, version: '1.0.0' };
 })();
