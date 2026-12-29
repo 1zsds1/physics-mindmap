@@ -1,0 +1,1487 @@
+{
+  "generatedAt": "2026-12-28T13:35:03.753Z",
+  "buildId": "d8633a730ba9",
+  "checkOnly": false,
+  "counts": {
+    "papers": 119,
+    "questions": 1874,
+    "choice": 1219,
+    "big": 655,
+    "paperCount": 119,
+    "questionCount": 1874,
+    "choiceCount": 1219,
+    "bigCount": 655,
+    "nationalPaperCount": 17,
+    "jointPaperCount": 4,
+    "provincePaperCount": 98,
+    "coveredProvinceCount": 29,
+    "totalProvinceCount": 34,
+    "figureFileCount": 2757,
+    "figureQuestionCount": 1525,
+    "topicCount": 30,
+    "yearRange": [
+      2017,
+      2026
+    ],
+    "note": "2017—2026 年可公开获取的高考物理真题 119 套、1,874 题；其中全国卷 17 套，其余为各省市卷及联合卷。覆盖 29 个省级行政区（缺西藏、新疆；台湾、香港、澳门本批次未收录）。吉林、黑龙江仅收 2025—2026 联合卷；山西、宁夏、青海仅收 2025—2026 联合卷；内蒙古仅收 2025 年联合卷。联合卷在相关省份页面同时展示。",
+    "mockNote": "清单已核验 ≠ 题目已录入。本文件仅记录公开来源索引与核验状态；未向任何生产题库导入题目，也未复制整卷内容。来源页仅作研究存档。",
+    "verificationNote": "卷级核验：119 套中 23 套完成多源核验（每套 2–4 个独立公开来源；另抽检 5 套共 15 题，15 题答案一致），其余 96 套标为“来源待核验”。核验来源均为第三方公开网页，未取得考试院官方原卷/答案；核验只到卷级与抽检，不是逐题三源核对。所有题目均来自公开归档，原卷归档链接可逐卷复核。",
+    "flawNote": "“已确认”指有权威公开文献多源互证或可独立复算，并非考试院官方勘误；“疑似”指有公开文献讨论或表述歧义，尚未定论，不代表答案错误；“库外线索·未收录”不属于本真题库题目，不参与题目与考点统计。本库只列有公开证据的瑕疵，没有证据的题目不标记。",
+    "analysisNote": "解析沿用公开归档；2020 年上海卷有 7 道题原归档仅给出占位说明（1、2、4、9、11、13、15），由本项目依据题干与答案补写简明解析，并标注“编者补写解析”。",
+    "answerNote": "原归档未单列参考答案的 26 道大题/填空题，其答案取自题干中的 \\tkanswer 填空并回填为“参考答案（取自题干）”。",
+    "verifiedPapers": 23,
+    "unverifiedPapers": 96,
+    "flawCounts": {
+      "confirmed": 1,
+      "suspected": 2,
+      "externalLeads": 2
+    },
+    "mockAnswerAvailableCount": 12
+  },
+  "outputs": {
+    "manifestBytes": 197639,
+    "papersBytes": 63940845,
+    "papersCount": 119,
+    "largestPaper": [
+      {
+        "id": "P101",
+        "title": "2026 年重庆卷",
+        "questions": 15,
+        "bytes": 1136550
+      },
+      {
+        "id": "P036",
+        "title": "2022 年河北卷",
+        "questions": 16,
+        "bytes": 956629
+      },
+      {
+        "id": "P114",
+        "title": "2026 年山东卷",
+        "questions": 18,
+        "bytes": 946240
+      },
+      {
+        "id": "P041",
+        "title": "2022 年山东卷",
+        "questions": 18,
+        "bytes": 860172
+      },
+      {
+        "id": "P038",
+        "title": "2022 年湖南卷",
+        "questions": 16,
+        "bytes": 849776
+      },
+      {
+        "id": "P056",
+        "title": "2023 年山东卷",
+        "questions": 18,
+        "bytes": 848325
+      },
+      {
+        "id": "P012",
+        "title": "2020 年山东卷",
+        "questions": 18,
+        "bytes": 828618
+      },
+      {
+        "id": "P024",
+        "title": "2021 年湖南卷",
+        "questions": 18,
+        "bytes": 794741
+      }
+    ]
+  },
+  "topics": [
+    {
+      "id": "T01",
+      "title": "匀变速直线运动与追及相遇",
+      "questionCount": 49,
+      "choiceCount": 35,
+      "bigCount": 14,
+      "paperCount": 43
+    },
+    {
+      "id": "T02",
+      "title": "相互作用、受力分析与共点力平衡",
+      "questionCount": 63,
+      "choiceCount": 47,
+      "bigCount": 16,
+      "paperCount": 57
+    },
+    {
+      "id": "T03",
+      "title": "牛顿运动定律与动力学综合",
+      "questionCount": 117,
+      "choiceCount": 82,
+      "bigCount": 35,
+      "paperCount": 82
+    },
+    {
+      "id": "T04",
+      "title": "曲线运动与抛体运动",
+      "questionCount": 58,
+      "choiceCount": 40,
+      "bigCount": 18,
+      "paperCount": 54
+    },
+    {
+      "id": "T05",
+      "title": "圆周运动与临界问题",
+      "questionCount": 48,
+      "choiceCount": 32,
+      "bigCount": 16,
+      "paperCount": 44
+    },
+    {
+      "id": "T06",
+      "title": "天体运动与卫星运行",
+      "questionCount": 92,
+      "choiceCount": 89,
+      "bigCount": 3,
+      "paperCount": 91
+    },
+    {
+      "id": "T07",
+      "title": "开普勒定律、双星与万有引力综合",
+      "questionCount": 13,
+      "choiceCount": 13,
+      "bigCount": 0,
+      "paperCount": 13
+    },
+    {
+      "id": "T08",
+      "title": "功、功率与动能定理",
+      "questionCount": 48,
+      "choiceCount": 36,
+      "bigCount": 12,
+      "paperCount": 42
+    },
+    {
+      "id": "T09",
+      "title": "机械能守恒与功能关系",
+      "questionCount": 24,
+      "choiceCount": 17,
+      "bigCount": 7,
+      "paperCount": 22
+    },
+    {
+      "id": "T10",
+      "title": "力学图像与实验专题",
+      "questionCount": 78,
+      "choiceCount": 23,
+      "bigCount": 55,
+      "paperCount": 68
+    },
+    {
+      "id": "T11",
+      "title": "静电场及其应用",
+      "questionCount": 42,
+      "choiceCount": 38,
+      "bigCount": 4,
+      "paperCount": 40
+    },
+    {
+      "id": "T12",
+      "title": "静电场中的能量",
+      "questionCount": 46,
+      "choiceCount": 42,
+      "bigCount": 4,
+      "paperCount": 44
+    },
+    {
+      "id": "T13",
+      "title": "带电粒子在电场中的运动",
+      "questionCount": 66,
+      "choiceCount": 46,
+      "bigCount": 20,
+      "paperCount": 60
+    },
+    {
+      "id": "T14",
+      "title": "恒定电流与电路分析",
+      "questionCount": 27,
+      "choiceCount": 19,
+      "bigCount": 8,
+      "paperCount": 27
+    },
+    {
+      "id": "T15",
+      "title": "电学实验与传感器",
+      "questionCount": 104,
+      "choiceCount": 7,
+      "bigCount": 97,
+      "paperCount": 98
+    },
+    {
+      "id": "T16",
+      "title": "磁场与安培力",
+      "questionCount": 36,
+      "choiceCount": 29,
+      "bigCount": 7,
+      "paperCount": 33
+    },
+    {
+      "id": "T17",
+      "title": "洛伦兹力与带电粒子在磁场中的运动",
+      "questionCount": 81,
+      "choiceCount": 38,
+      "bigCount": 43,
+      "paperCount": 72
+    },
+    {
+      "id": "T18",
+      "title": "带电粒子在组合场、复合场中的运动",
+      "questionCount": 42,
+      "choiceCount": 15,
+      "bigCount": 27,
+      "paperCount": 42
+    },
+    {
+      "id": "T19",
+      "title": "电磁感应定律与电路",
+      "questionCount": 71,
+      "choiceCount": 59,
+      "bigCount": 12,
+      "paperCount": 62
+    },
+    {
+      "id": "T20",
+      "title": "电磁感应综合（导轨、线框、能量与动量）",
+      "questionCount": 84,
+      "choiceCount": 45,
+      "bigCount": 39,
+      "paperCount": 79
+    },
+    {
+      "id": "T21",
+      "title": "交变电流、变压器与远距离输电",
+      "questionCount": 76,
+      "choiceCount": 73,
+      "bigCount": 3,
+      "paperCount": 74
+    },
+    {
+      "id": "T22",
+      "title": "动量定理与动量守恒定律",
+      "questionCount": 52,
+      "choiceCount": 31,
+      "bigCount": 21,
+      "paperCount": 44
+    },
+    {
+      "id": "T23",
+      "title": "碰撞与动量能量综合",
+      "questionCount": 58,
+      "choiceCount": 14,
+      "bigCount": 44,
+      "paperCount": 53
+    },
+    {
+      "id": "T24",
+      "title": "机械振动",
+      "questionCount": 28,
+      "choiceCount": 13,
+      "bigCount": 15,
+      "paperCount": 28
+    },
+    {
+      "id": "T25",
+      "title": "机械波",
+      "questionCount": 78,
+      "choiceCount": 65,
+      "bigCount": 13,
+      "paperCount": 78
+    },
+    {
+      "id": "T26",
+      "title": "光的折射与全反射",
+      "questionCount": 77,
+      "choiceCount": 41,
+      "bigCount": 36,
+      "paperCount": 76
+    },
+    {
+      "id": "T27",
+      "title": "光学实验与光的波动性",
+      "questionCount": 51,
+      "choiceCount": 42,
+      "bigCount": 9,
+      "paperCount": 48
+    },
+    {
+      "id": "T28",
+      "title": "分子动理论与气体实验定律",
+      "questionCount": 53,
+      "choiceCount": 16,
+      "bigCount": 37,
+      "paperCount": 51
+    },
+    {
+      "id": "T29",
+      "title": "热力学定律与理想气体综合",
+      "questionCount": 88,
+      "choiceCount": 53,
+      "bigCount": 35,
+      "paperCount": 81
+    },
+    {
+      "id": "T30",
+      "title": "原子物理与核物理",
+      "questionCount": 124,
+      "choiceCount": 119,
+      "bigCount": 5,
+      "paperCount": 106
+    }
+  ],
+  "provinces": [
+    {
+      "id": "beijing",
+      "short": "北京",
+      "paperCount": 7,
+      "ownPaperCount": 7,
+      "jointPaperCount": 0,
+      "questionCount": 140
+    },
+    {
+      "id": "tianjin",
+      "short": "天津",
+      "paperCount": 7,
+      "ownPaperCount": 7,
+      "jointPaperCount": 0,
+      "questionCount": 86
+    },
+    {
+      "id": "hebei",
+      "short": "河北",
+      "paperCount": 6,
+      "ownPaperCount": 6,
+      "jointPaperCount": 0,
+      "questionCount": 94
+    },
+    {
+      "id": "shanxi",
+      "short": "山西",
+      "paperCount": 2,
+      "ownPaperCount": 0,
+      "jointPaperCount": 2,
+      "questionCount": 30
+    },
+    {
+      "id": "neimenggu",
+      "short": "内蒙古",
+      "paperCount": 1,
+      "ownPaperCount": 0,
+      "jointPaperCount": 1,
+      "questionCount": 15
+    },
+    {
+      "id": "liaoning",
+      "short": "辽宁",
+      "paperCount": 6,
+      "ownPaperCount": 4,
+      "jointPaperCount": 2,
+      "questionCount": 90
+    },
+    {
+      "id": "jilin",
+      "short": "吉林",
+      "paperCount": 2,
+      "ownPaperCount": 0,
+      "jointPaperCount": 2,
+      "questionCount": 30
+    },
+    {
+      "id": "heilongjiang",
+      "short": "黑龙江",
+      "paperCount": 2,
+      "ownPaperCount": 0,
+      "jointPaperCount": 2,
+      "questionCount": 30
+    },
+    {
+      "id": "shanghai",
+      "short": "上海",
+      "paperCount": 1,
+      "ownPaperCount": 1,
+      "jointPaperCount": 0,
+      "questionCount": 20
+    },
+    {
+      "id": "jiangsu",
+      "short": "江苏",
+      "paperCount": 7,
+      "ownPaperCount": 7,
+      "jointPaperCount": 0,
+      "questionCount": 109
+    },
+    {
+      "id": "zhejiang",
+      "short": "浙江",
+      "paperCount": 2,
+      "ownPaperCount": 2,
+      "jointPaperCount": 0,
+      "questionCount": 44
+    },
+    {
+      "id": "anhui",
+      "short": "安徽",
+      "paperCount": 2,
+      "ownPaperCount": 2,
+      "jointPaperCount": 0,
+      "questionCount": 30
+    },
+    {
+      "id": "fujian",
+      "short": "福建",
+      "paperCount": 6,
+      "ownPaperCount": 6,
+      "jointPaperCount": 0,
+      "questionCount": 94
+    },
+    {
+      "id": "jiangxi",
+      "short": "江西",
+      "paperCount": 3,
+      "ownPaperCount": 3,
+      "jointPaperCount": 0,
+      "questionCount": 44
+    },
+    {
+      "id": "shandong",
+      "short": "山东",
+      "paperCount": 7,
+      "ownPaperCount": 7,
+      "jointPaperCount": 0,
+      "questionCount": 126
+    },
+    {
+      "id": "henan",
+      "short": "河南",
+      "paperCount": 2,
+      "ownPaperCount": 2,
+      "jointPaperCount": 0,
+      "questionCount": 30
+    },
+    {
+      "id": "hubei",
+      "short": "湖北",
+      "paperCount": 6,
+      "ownPaperCount": 6,
+      "jointPaperCount": 0,
+      "questionCount": 92
+    },
+    {
+      "id": "hunan",
+      "short": "湖南",
+      "paperCount": 6,
+      "ownPaperCount": 6,
+      "jointPaperCount": 0,
+      "questionCount": 94
+    },
+    {
+      "id": "guangdong",
+      "short": "广东",
+      "paperCount": 6,
+      "ownPaperCount": 6,
+      "jointPaperCount": 0,
+      "questionCount": 94
+    },
+    {
+      "id": "guangxi",
+      "short": "广西",
+      "paperCount": 3,
+      "ownPaperCount": 3,
+      "jointPaperCount": 0,
+      "questionCount": 45
+    },
+    {
+      "id": "hainan",
+      "short": "海南",
+      "paperCount": 7,
+      "ownPaperCount": 7,
+      "jointPaperCount": 0,
+      "questionCount": 128
+    },
+    {
+      "id": "chongqing",
+      "short": "重庆",
+      "paperCount": 6,
+      "ownPaperCount": 6,
+      "jointPaperCount": 0,
+      "questionCount": 92
+    },
+    {
+      "id": "sichuan",
+      "short": "四川",
+      "paperCount": 2,
+      "ownPaperCount": 2,
+      "jointPaperCount": 0,
+      "questionCount": 30
+    },
+    {
+      "id": "guizhou",
+      "short": "贵州",
+      "paperCount": 3,
+      "ownPaperCount": 3,
+      "jointPaperCount": 0,
+      "questionCount": 45
+    },
+    {
+      "id": "yunnan",
+      "short": "云南",
+      "paperCount": 2,
+      "ownPaperCount": 2,
+      "jointPaperCount": 0,
+      "questionCount": 30
+    },
+    {
+      "id": "xizang",
+      "short": "西藏",
+      "paperCount": 0,
+      "ownPaperCount": 0,
+      "jointPaperCount": 0,
+      "questionCount": 0
+    },
+    {
+      "id": "shaanxi",
+      "short": "陕西",
+      "paperCount": 2,
+      "ownPaperCount": 0,
+      "jointPaperCount": 2,
+      "questionCount": 30
+    },
+    {
+      "id": "gansu",
+      "short": "甘肃",
+      "paperCount": 3,
+      "ownPaperCount": 3,
+      "jointPaperCount": 0,
+      "questionCount": 45
+    },
+    {
+      "id": "qinghai",
+      "short": "青海",
+      "paperCount": 2,
+      "ownPaperCount": 0,
+      "jointPaperCount": 2,
+      "questionCount": 30
+    },
+    {
+      "id": "ningxia",
+      "short": "宁夏",
+      "paperCount": 2,
+      "ownPaperCount": 0,
+      "jointPaperCount": 2,
+      "questionCount": 30
+    },
+    {
+      "id": "xinjiang",
+      "short": "新疆",
+      "paperCount": 0,
+      "ownPaperCount": 0,
+      "jointPaperCount": 0,
+      "questionCount": 0
+    },
+    {
+      "id": "taiwan",
+      "short": "台湾",
+      "paperCount": 0,
+      "ownPaperCount": 0,
+      "jointPaperCount": 0,
+      "questionCount": 0
+    },
+    {
+      "id": "hongkong",
+      "short": "香港",
+      "paperCount": 0,
+      "ownPaperCount": 0,
+      "jointPaperCount": 0,
+      "questionCount": 0
+    },
+    {
+      "id": "macau",
+      "short": "澳门",
+      "paperCount": 0,
+      "ownPaperCount": 0,
+      "jointPaperCount": 0,
+      "questionCount": 0
+    }
+  ],
+  "years": [
+    {
+      "year": 2017,
+      "paperCount": 1,
+      "questionCount": 14,
+      "choiceCount": 8,
+      "bigCount": 6,
+      "nationalPaperCount": 1
+    },
+    {
+      "year": 2018,
+      "paperCount": 1,
+      "questionCount": 14,
+      "choiceCount": 8,
+      "bigCount": 6,
+      "nationalPaperCount": 1
+    },
+    {
+      "year": 2019,
+      "paperCount": 1,
+      "questionCount": 14,
+      "choiceCount": 8,
+      "bigCount": 6,
+      "nationalPaperCount": 1
+    },
+    {
+      "year": 2020,
+      "paperCount": 11,
+      "questionCount": 190,
+      "choiceCount": 124,
+      "bigCount": 66,
+      "nationalPaperCount": 3
+    },
+    {
+      "year": 2021,
+      "paperCount": 14,
+      "questionCount": 231,
+      "choiceCount": 145,
+      "bigCount": 86,
+      "nationalPaperCount": 2
+    },
+    {
+      "year": 2022,
+      "paperCount": 14,
+      "questionCount": 222,
+      "choiceCount": 142,
+      "bigCount": 80,
+      "nationalPaperCount": 2
+    },
+    {
+      "year": 2023,
+      "paperCount": 15,
+      "questionCount": 235,
+      "choiceCount": 154,
+      "bigCount": 81,
+      "nationalPaperCount": 3
+    },
+    {
+      "year": 2024,
+      "paperCount": 19,
+      "questionCount": 296,
+      "choiceCount": 194,
+      "bigCount": 102,
+      "nationalPaperCount": 2
+    },
+    {
+      "year": 2025,
+      "paperCount": 22,
+      "questionCount": 336,
+      "choiceCount": 223,
+      "bigCount": 113,
+      "nationalPaperCount": 1
+    },
+    {
+      "year": 2026,
+      "paperCount": 21,
+      "questionCount": 322,
+      "choiceCount": 213,
+      "bigCount": 109,
+      "nationalPaperCount": 1
+    }
+  ],
+  "regions": [
+    {
+      "label": "全国理综Ⅰ",
+      "kind": "national",
+      "papers": 4,
+      "questions": 56
+    },
+    {
+      "label": "全国理综Ⅱ",
+      "kind": "national",
+      "papers": 1,
+      "questions": 14
+    },
+    {
+      "label": "全国理综Ⅲ",
+      "kind": "national",
+      "papers": 1,
+      "questions": 14
+    },
+    {
+      "label": "1月浙江",
+      "kind": "province",
+      "papers": 1,
+      "questions": 22
+    },
+    {
+      "label": "7月浙江",
+      "kind": "province",
+      "papers": 1,
+      "questions": 22
+    },
+    {
+      "label": "北京",
+      "kind": "province",
+      "papers": 7,
+      "questions": 140
+    },
+    {
+      "label": "海南",
+      "kind": "province",
+      "papers": 7,
+      "questions": 128
+    },
+    {
+      "label": "江苏",
+      "kind": "province",
+      "papers": 7,
+      "questions": 109
+    },
+    {
+      "label": "山东",
+      "kind": "province",
+      "papers": 7,
+      "questions": 126
+    },
+    {
+      "label": "上海",
+      "kind": "province",
+      "papers": 1,
+      "questions": 20
+    },
+    {
+      "label": "天津",
+      "kind": "province",
+      "papers": 7,
+      "questions": 86
+    },
+    {
+      "label": "全国甲卷",
+      "kind": "national",
+      "papers": 4,
+      "questions": 62
+    },
+    {
+      "label": "全国乙卷",
+      "kind": "national",
+      "papers": 3,
+      "questions": 46
+    },
+    {
+      "label": "重庆",
+      "kind": "province",
+      "papers": 6,
+      "questions": 92
+    },
+    {
+      "label": "福建",
+      "kind": "province",
+      "papers": 6,
+      "questions": 94
+    },
+    {
+      "label": "广东",
+      "kind": "province",
+      "papers": 6,
+      "questions": 94
+    },
+    {
+      "label": "河北",
+      "kind": "province",
+      "papers": 6,
+      "questions": 94
+    },
+    {
+      "label": "湖北卷",
+      "kind": "province",
+      "papers": 6,
+      "questions": 92
+    },
+    {
+      "label": "湖南",
+      "kind": "province",
+      "papers": 6,
+      "questions": 94
+    },
+    {
+      "label": "辽宁",
+      "kind": "province",
+      "papers": 4,
+      "questions": 60
+    },
+    {
+      "label": "全国新课标",
+      "kind": "national",
+      "papers": 2,
+      "questions": 26
+    },
+    {
+      "label": "安徽",
+      "kind": "province",
+      "papers": 2,
+      "questions": 30
+    },
+    {
+      "label": "甘肃",
+      "kind": "province",
+      "papers": 3,
+      "questions": 45
+    },
+    {
+      "label": "广西",
+      "kind": "province",
+      "papers": 3,
+      "questions": 45
+    },
+    {
+      "label": "贵州",
+      "kind": "province",
+      "papers": 3,
+      "questions": 45
+    },
+    {
+      "label": "江西",
+      "kind": "province",
+      "papers": 3,
+      "questions": 44
+    },
+    {
+      "label": "全国理综",
+      "kind": "national",
+      "papers": 2,
+      "questions": 24
+    },
+    {
+      "label": "河南",
+      "kind": "province",
+      "papers": 2,
+      "questions": 30
+    },
+    {
+      "label": "四川",
+      "kind": "province",
+      "papers": 2,
+      "questions": 30
+    },
+    {
+      "label": "云南",
+      "kind": "province",
+      "papers": 2,
+      "questions": 30
+    },
+    {
+      "label": "黑吉辽内",
+      "kind": "joint",
+      "papers": 1,
+      "questions": 15
+    },
+    {
+      "label": "陕晋宁青",
+      "kind": "joint",
+      "papers": 1,
+      "questions": 15
+    },
+    {
+      "label": "黑吉辽",
+      "kind": "joint",
+      "papers": 1,
+      "questions": 15
+    },
+    {
+      "label": "陕晋青宁",
+      "kind": "joint",
+      "papers": 1,
+      "questions": 15
+    }
+  ],
+  "qa": {
+    "renderWarningCount": 0,
+    "renderWarnings": [],
+    "renderWarningsByKind": {},
+    "renderWarningQids": [],
+    "supplementedAnalysis": [
+      "2020-上海-1",
+      "2020-上海-2",
+      "2020-上海-4",
+      "2020-上海-9",
+      "2020-上海-11",
+      "2020-上海-13",
+      "2020-上海-15"
+    ],
+    "figureFiles": 2757,
+    "missingFigureFiles": [],
+    "analysisPending": 0,
+    "missingAnswers": 0
+  },
+  "mocks": {
+    "available": true,
+    "count": 12,
+    "status": "list-only",
+    "answerAvailableCount": 12,
+    "indexVerifiedCount": 11,
+    "partialCount": 1,
+    "unverifiedCount": 0,
+    "cohortRange": [
+      "2025届",
+      "2026届"
+    ],
+    "note": "清单已核验 ≠ 题目已录入。本文件仅记录公开来源索引与核验状态；未向任何生产题库导入题目，也未复制整卷内容。来源页仅作研究存档。",
+    "legend": {
+      "index-verified": "清单级核验：检索到至少2个公开来源（尽量跨独立站点），页面标题/索引摘要可确认试卷名称、届别、科目与答案/解析标注；未逐题核对正文，更未录入题库。",
+      "partial": "部分核验：标题与来源可查，但存在疑似镜像站、答案可用性仅间接推断或正文未直接读取等不确定点。",
+      "unverified": "仅1个来源或无法确认关键信息（本次无）。"
+    }
+  },
+  "flaws": {
+    "available": true,
+    "confirmed": 1,
+    "suspected": 2,
+    "total": 3,
+    "inBank": {
+      "confirmed": 1,
+      "suspected": 2,
+      "total": 3
+    },
+    "external": {
+      "confirmed": 1,
+      "suspected": 1,
+      "total": 2
+    },
+    "recordsLinked": 3,
+    "topics": [
+      {
+        "id": "T01",
+        "title": "匀变速直线运动与追及相遇",
+        "moduleId": "M1",
+        "order": 1,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 1,
+        "externalLeadIds": [
+          "2019-national-ii-25-pre-braking-resistance"
+        ]
+      },
+      {
+        "id": "T17",
+        "title": "洛伦兹力与带电粒子在磁场中的运动",
+        "moduleId": "M4",
+        "order": 17,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 1,
+        "externalLeadIds": [
+          "2026-zhejiang-jan-13-figure-mismatch"
+        ]
+      },
+      {
+        "id": "T18",
+        "title": "带电粒子在组合场、复合场中的运动",
+        "moduleId": "M4",
+        "order": 18,
+        "confirmed": 0,
+        "suspected": 1,
+        "total": 1,
+        "itemIds": [
+          "2024-new-curriculum-13-wording-ambiguity"
+        ],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T23",
+        "title": "碰撞与动量能量综合",
+        "moduleId": "M5",
+        "order": 23,
+        "confirmed": 1,
+        "suspected": 0,
+        "total": 1,
+        "itemIds": [
+          "2025-shanjinqingning-15-data-inconsistency"
+        ],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T24",
+        "title": "机械振动",
+        "moduleId": "M5",
+        "order": 24,
+        "confirmed": 0,
+        "suspected": 1,
+        "total": 1,
+        "itemIds": [
+          "2024-hubei-12-spring-mass-dispute"
+        ],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T02",
+        "title": "相互作用、受力分析与共点力平衡",
+        "moduleId": "M1",
+        "order": 2,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T03",
+        "title": "牛顿运动定律与动力学综合",
+        "moduleId": "M1",
+        "order": 3,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T04",
+        "title": "曲线运动与抛体运动",
+        "moduleId": "M1",
+        "order": 4,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T05",
+        "title": "圆周运动与临界问题",
+        "moduleId": "M2",
+        "order": 5,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T06",
+        "title": "天体运动与卫星运行",
+        "moduleId": "M2",
+        "order": 6,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T07",
+        "title": "开普勒定律、双星与万有引力综合",
+        "moduleId": "M2",
+        "order": 7,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T08",
+        "title": "功、功率与动能定理",
+        "moduleId": "M2",
+        "order": 8,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T09",
+        "title": "机械能守恒与功能关系",
+        "moduleId": "M2",
+        "order": 9,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T10",
+        "title": "力学图像与实验专题",
+        "moduleId": "M2",
+        "order": 10,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T11",
+        "title": "静电场及其应用",
+        "moduleId": "M3",
+        "order": 11,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T12",
+        "title": "静电场中的能量",
+        "moduleId": "M3",
+        "order": 12,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T13",
+        "title": "带电粒子在电场中的运动",
+        "moduleId": "M3",
+        "order": 13,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T14",
+        "title": "恒定电流与电路分析",
+        "moduleId": "M3",
+        "order": 14,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T15",
+        "title": "电学实验与传感器",
+        "moduleId": "M3",
+        "order": 15,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T16",
+        "title": "磁场与安培力",
+        "moduleId": "M4",
+        "order": 16,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T19",
+        "title": "电磁感应定律与电路",
+        "moduleId": "M4",
+        "order": 19,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T20",
+        "title": "电磁感应综合（导轨、线框、能量与动量）",
+        "moduleId": "M4",
+        "order": 20,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T21",
+        "title": "交变电流、变压器与远距离输电",
+        "moduleId": "M4",
+        "order": 21,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T22",
+        "title": "动量定理与动量守恒定律",
+        "moduleId": "M5",
+        "order": 22,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T25",
+        "title": "机械波",
+        "moduleId": "M5",
+        "order": 25,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T26",
+        "title": "光的折射与全反射",
+        "moduleId": "M5",
+        "order": 26,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T27",
+        "title": "光学实验与光的波动性",
+        "moduleId": "M5",
+        "order": 27,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T28",
+        "title": "分子动理论与气体实验定律",
+        "moduleId": "M6",
+        "order": 28,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T29",
+        "title": "热力学定律与理想气体综合",
+        "moduleId": "M6",
+        "order": 29,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      },
+      {
+        "id": "T30",
+        "title": "原子物理与核物理",
+        "moduleId": "M6",
+        "order": 30,
+        "confirmed": 0,
+        "suspected": 0,
+        "total": 0,
+        "itemIds": [],
+        "externalLeads": 0,
+        "externalLeadIds": []
+      }
+    ],
+    "pendingMaterials": {
+      "answerFromBlanks": 26,
+      "answerFromBlanksIds": [
+        "2018-全国理综I-22",
+        "2020-全国理综I-10",
+        "2020-全国理综Ⅱ-9",
+        "2020-全国理综Ⅲ-9",
+        "2020-上海-13",
+        "2020-上海-14",
+        "2020-上海-15",
+        "2020-上海-16",
+        "2020-上海-17",
+        "2021-全国甲卷-9",
+        "2021-全国甲卷-13",
+        "2021-全国甲卷-15",
+        "2021-全国乙卷-15",
+        "2021-广东-15",
+        "2021-广东-17",
+        "2021-河北-15",
+        "2021-河北-17",
+        "2021-湖南-11",
+        "2021-湖南-12",
+        "2022-福建-9",
+        "2022-福建-10",
+        "2025-福建-9",
+        "2025-福建-10",
+        "2025-福建-11",
+        "2026-广东-11",
+        "2026-广东-12"
+      ],
+      "analysisSupplemented": 7,
+      "analysisSupplementedIds": [
+        "2020-上海-1",
+        "2020-上海-2",
+        "2020-上海-4",
+        "2020-上海-9",
+        "2020-上海-11",
+        "2020-上海-13",
+        "2020-上海-15"
+      ]
+    },
+    "statusLegend": {
+      "confirmed": "已确认：有官方勘误，或有独立权威多源（学术期刊/教研机构/可复算分析）相互印证。本项目 2017–2026 未检索到考试院官方勘误；因此本文件的 confirmed 均为“权威多源 + 可复算”，不等于官方认定，前端须如实标注。",
+      "suspected": "疑似/待核实：有公开文献或讨论记录，但存在答案分歧、仅单一来源、或属于表述歧义/科学性批评，尚无官方勘误或多源定论。"
+    },
+    "audit": {
+      "script": "_research/flaws/audit.cjs",
+      "report": "_research/flaws/audit-report.json",
+      "hardAnswerMemoContradictions": 0,
+      "note": "程序审计未发现答案与解析结论相反的硬伤；空答案/空解析、重复 ID、2023 年 choices 缺失等属数据抽取/资料完备性问题，详见 README.md，不计入命题瑕疵 items。"
+    },
+    "note": "“已确认”指有权威公开文献多源互证或可独立复算，并非考试院官方勘误；“疑似”指有公开文献讨论或表述歧义，尚未定论，不代表答案错误；“库外线索·未收录”不属于本真题库题目，不参与题目与考点统计。本库只列有公开证据的瑕疵，没有证据的题目不标记。"
+  },
+  "verification": {
+    "totalPapers": 119,
+    "verifiedPapers": 23,
+    "partialPapers": 0,
+    "unverifiedPapers": 96,
+    "statusLegend": {
+      "multi-source": "多源核验",
+      "partial": "部分核验",
+      "unverified": "来源待核验"
+    },
+    "sampleChecks": {
+      "papers": 5,
+      "questions": 15,
+      "consistent": 15,
+      "entries": [
+        {
+          "paperId": "P015",
+          "title": "2021 年全国甲卷",
+          "count": 3
+        },
+        {
+          "paperId": "P044",
+          "title": "2023 年全国乙卷",
+          "count": 3
+        },
+        {
+          "paperId": "P045",
+          "title": "2023 年全国新课标卷",
+          "count": 3
+        },
+        {
+          "paperId": "P059",
+          "title": "2024 年全国新课标卷",
+          "count": 3
+        },
+        {
+          "paperId": "P089",
+          "title": "2025 年湖北卷",
+          "count": 3
+        }
+      ]
+    },
+    "sources": {
+      "total": 78,
+      "uniqueDomains": 25,
+      "domains": [
+        "163.com",
+        "21cnjy.com",
+        "51jiaoxi.com",
+        "51test.net",
+        "baidu.com",
+        "cooco.net.cn",
+        "eol.cn",
+        "gaokao.cn",
+        "gaokao.com",
+        "gk100.com",
+        "jinchutou.com",
+        "jyeoo.com",
+        "panqjy.cn",
+        "qq.com",
+        "renrendoc.com",
+        "sina.com.cn",
+        "sohu.com",
+        "thepaper.cn",
+        "xdf.cn",
+        "xkw.com",
+        "youzy.cn",
+        "zhihu.com",
+        "zizzs.com",
+        "zxxk.com",
+        "zzstep.com"
+      ]
+    },
+    "officialSourceAvailable": false,
+    "note": "卷级核验：119 套中 23 套完成多源核验（每套 2–4 个独立公开来源；另抽检 5 套共 15 题，15 题答案一致），其余 96 套标为“来源待核验”。核验来源均为第三方公开网页，未取得考试院官方原卷/答案；核验只到卷级与抽检，不是逐题三源核对。所有题目均来自公开归档，原卷归档链接可逐卷复核。"
+  },
+  "notes": {
+    "paperCount": 119,
+    "questionCount": 1874,
+    "choiceCount": 1219,
+    "bigCount": 655,
+    "nationalPaperCount": 17,
+    "jointPaperCount": 4,
+    "provincePaperCount": 98,
+    "coveredProvinceCount": 29,
+    "totalProvinceCount": 34,
+    "figureFileCount": 2757,
+    "figureQuestionCount": 1525,
+    "topicCount": 30,
+    "yearRange": [
+      2017,
+      2026
+    ],
+    "note": "2017—2026 年可公开获取的高考物理真题 119 套、1,874 题；其中全国卷 17 套，其余为各省市卷及联合卷。覆盖 29 个省级行政区（缺西藏、新疆；台湾、香港、澳门本批次未收录）。吉林、黑龙江仅收 2025—2026 联合卷；山西、宁夏、青海仅收 2025—2026 联合卷；内蒙古仅收 2025 年联合卷。联合卷在相关省份页面同时展示。",
+    "mockNote": "清单已核验 ≠ 题目已录入。本文件仅记录公开来源索引与核验状态；未向任何生产题库导入题目，也未复制整卷内容。来源页仅作研究存档。",
+    "verificationNote": "卷级核验：119 套中 23 套完成多源核验（每套 2–4 个独立公开来源；另抽检 5 套共 15 题，15 题答案一致），其余 96 套标为“来源待核验”。核验来源均为第三方公开网页，未取得考试院官方原卷/答案；核验只到卷级与抽检，不是逐题三源核对。所有题目均来自公开归档，原卷归档链接可逐卷复核。",
+    "flawNote": "“已确认”指有权威公开文献多源互证或可独立复算，并非考试院官方勘误；“疑似”指有公开文献讨论或表述歧义，尚未定论，不代表答案错误；“库外线索·未收录”不属于本真题库题目，不参与题目与考点统计。本库只列有公开证据的瑕疵，没有证据的题目不标记。",
+    "analysisNote": "解析沿用公开归档；2020 年上海卷有 7 道题原归档仅给出占位说明（1、2、4、9、11、13、15），由本项目依据题干与答案补写简明解析，并标注“编者补写解析”。",
+    "answerNote": "原归档未单列参考答案的 26 道大题/填空题，其答案取自题干中的 \\tkanswer 填空并回填为“参考答案（取自题干）”。",
+    "verifiedPapers": 23,
+    "unverifiedPapers": 96,
+    "flawCounts": {
+      "confirmed": 1,
+      "suspected": 2,
+      "externalLeads": 2
+    },
+    "mockAnswerAvailableCount": 12
+  }
+}

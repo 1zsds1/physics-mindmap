@@ -250,6 +250,7 @@
     if (!parts.length || parts[0] === 'map') return { name: 'map' };
     if (parts[0] === 'topics') return { name: 'topics' };
     if (parts[0] === 'progress') return { name: 'progress' };
+    if (parts[0] === 'bank') return { name: 'bank', bank: parts.slice(1) };
     if (parts[0] === 'topic' && parts[1] && topicMap.has(parts[1])) {
       var tab = ['knowledge', 'courses', 'choice', 'big'].indexOf(parts[2]) >= 0 ? parts[2] : 'knowledge';
       var q = null;
@@ -260,7 +261,7 @@
   }
 
   function updateNav(route) {
-    var active = route.name === 'topics' ? 'topics' : route.name === 'progress' ? 'progress' : 'map';
+    var active = route.name === 'topics' ? 'topics' : route.name === 'progress' ? 'progress' : route.name === 'bank' ? 'bank' : 'map';
     $$('[data-nav]').forEach(function (a) {
       var on = a.getAttribute('data-nav') === active;
       a.classList.toggle('is-active', on);
@@ -1198,6 +1199,26 @@
     }
     if (!opts.fromHash) closeLightbox();
 
+    // 独立“真题库”频道：由 assets/js/bank.js 接管渲染与按需分片加载。
+    if (route.name === 'bank') {
+      ui.currentRoute = route;
+      if (window.GEWU_BANK && typeof window.GEWU_BANK.render === 'function') {
+        window.GEWU_BANK.render(route, opts);
+      } else {
+        var bankApp = doc.getElementById('app');
+        if (bankApp) {
+          bankApp.innerHTML = '<div class="bank-page"><div class="bank-panel bank-error"><h1 class="bank-title">真题库脚本尚未就绪</h1><p>请刷新页面重试；若问题持续，请确认 assets/js/bank.js 与 data/bank/ 目录完整。</p></div></div>';
+        }
+      }
+      updateNav(route);
+      updateNavProgress();
+      updateStorageWarning();
+      syncMapFilterChips();
+      return;
+    }
+    if (window.GEWU_BANK && typeof window.GEWU_BANK.cancel === 'function') window.GEWU_BANK.cancel();
+    doc.title = (D.meta.title || '高中物理 · 真题思维导图') + '｜' + (D.meta.brand || '格物');
+
     var scrollBefore = window.pageYOffset || window.scrollY || 0;
     var app = doc.getElementById('app');
     if (!app) return;
@@ -1434,6 +1455,9 @@
     var t = e.target;
     if (!t || typeof t.closest !== 'function') return;
 
+    // 真题库交互（选答案 / 提交 / 重做 / 查看解析 / 答题卡跳转）；非 bank 动作返回 false。
+    if (window.GEWU_BANK && typeof window.GEWU_BANK.handleClick === 'function' && window.GEWU_BANK.handleClick(e)) return;
+
     // 规则弹窗里的考点链接：点击后关闭弹窗，让 hash 正常跳转。
     var ruleLink = t.closest('.rule-tag[href]');
     if (ruleLink) {
@@ -1626,6 +1650,14 @@
     window.addEventListener('hashchange', onHashChange);
     onHashChange();
   }
+
+  // 供真题库模块复用：轻提示、图片放大、路由解析。
+  window.GEWU_APP = {
+    toast: showToast,
+    openLightbox: openLightbox,
+    closeLightbox: closeLightbox,
+    parseRoute: parseRoute
+  };
 
   if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
   else init();
