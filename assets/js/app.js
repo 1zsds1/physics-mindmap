@@ -252,7 +252,7 @@
     if (parts[0] === 'progress') return { name: 'progress' };
     if (parts[0] === 'bank') return { name: 'bank', bank: parts.slice(1) };
     if (parts[0] === 'topic' && parts[1] && topicMap.has(parts[1])) {
-      var tab = ['knowledge', 'courses', 'choice', 'big'].indexOf(parts[2]) >= 0 ? parts[2] : 'knowledge';
+      var tab = ['knowledge', 'courses', 'choice', 'big', 'lab'].indexOf(parts[2]) >= 0 ? parts[2] : 'knowledge';
       var q = null;
       if (parts[3] && /^\d+$/.test(parts[3])) q = parseInt(parts[3], 10);
       return { name: 'topic', topicId: parts[1], tab: tab, qIndex: q };
@@ -750,7 +750,8 @@
       { key: 'knowledge', label: '知识梳理', icon: 'book' },
       { key: 'courses', label: '网课推荐', icon: 'play', count: t.links.length + ' 节' },
       { key: 'choice', label: '选择题', icon: 'list', count: ps.choiceDone + '/' + t.questionIds.choice.length },
-      { key: 'big', label: '综合大题', icon: 'compass', count: ps.bigMastered + '/' + t.questionIds.big.length }
+      { key: 'big', label: '综合大题', icon: 'compass', count: ps.bigMastered + '/' + t.questionIds.big.length },
+      { key: 'lab', label: '专属实验', icon: 'flask' }
     ];
     return '<nav class="topic-tabs" id="topic-tabs" aria-label="考点内容导航"><div class="topic-tabs-inner">' +
       tabs.map(function (x) {
@@ -1042,6 +1043,14 @@
     '</div>';
   }
 
+  function labsTabHtml(t) {
+    if (window.GEWU_LABS && typeof window.GEWU_LABS.labTabHtml === 'function') {
+      var html = window.GEWU_LABS.labTabHtml(t);
+      if (html) return html;
+    }
+    return '<div class="empty-state card lab-missing"><div class="eyebrow">DEDICATED LAB</div><h3>专属实验暂未就绪</h3><p>请刷新页面重试；若问题持续，请确认 data/labs.js 与 assets/js/labs.js 完整。</p></div>';
+  }
+
   function topicViewHtml(route) {
     var t = topicMap.get(route.topicId);
     if (!t) return notFoundHtml();
@@ -1051,8 +1060,9 @@
     if (tab === 'courses') content = coursesTabHtml(t);
     else if (tab === 'choice') content = choiceTabHtml(t, route, ps);
     else if (tab === 'big') content = bigTabHtml(t, route, ps);
+    else if (tab === 'lab') content = labsTabHtml(t);
     else content = knowledgeTabHtml(t);
-    var pager = (tab === 'knowledge' || tab === 'courses') ? topicPagerHtml(t) : '';
+    var pager = (tab === 'knowledge' || tab === 'courses' || tab === 'lab') ? topicPagerHtml(t) : '';
     return '<div class="page topic-page" style="--mc:' + t.moduleColor + ';--mt:' + t.moduleTint + '">' +
       topicHeroHtml(t, ps) + topicTabsHtml(t, tab, ps) +
       '<div class="topic-content" id="topic-content">' + content + pager + '</div>' +
@@ -1197,6 +1207,7 @@
       try { ui.mapController.destroy(); } catch (e) {}
       ui.mapController = null;
     }
+    if (window.GEWU_LABS && typeof window.GEWU_LABS.stop === 'function') window.GEWU_LABS.stop();
     if (!opts.fromHash) closeLightbox();
 
     // 独立“真题库”频道：由 assets/js/bank.js 接管渲染与按需分片加载。
@@ -1233,6 +1244,9 @@
 
     var sameTopic = !!(prev && route.name === 'topic' && prev.name === 'topic' && prev.topicId === route.topicId);
     if (route.name === 'map') mountMap();
+    if (route.name === 'topic' && route.tab === 'lab' && window.GEWU_LABS && typeof window.GEWU_LABS.mount === 'function') {
+      window.GEWU_LABS.mount(topicMap.get(route.topicId), route);
+    }
     updateNav(route);
     updateNavProgress();
     updateStorageWarning();
@@ -1256,7 +1270,7 @@
     } else if (opts.fromHash && sameTopic) {
       // 切 tab 时把目标滚动到吸顶导航下方。头部与 tab 栏高度随断点/行数变化，
       // 这里读取实际高度，避免手机端多行 tab 或横屏时被吸顶条遮住。
-      var isInfoTab = route.tab === 'knowledge' || route.tab === 'courses';
+      var isInfoTab = route.tab === 'knowledge' || route.tab === 'courses' || route.tab === 'lab';
       var target = isInfoTab ? doc.getElementById('topic-tabs') : doc.getElementById('practice-top');
       if (target) {
         var headEl = doc.querySelector('.site-header');

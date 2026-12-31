@@ -8,8 +8,8 @@
 
   var STORAGE_KEY = 'gewu-physics:prefs:v1';
   var DEFAULTS = {
-    version: 1,
-    width: 'standard',
+    version: 2,
+    width: 100,
     scale: 'standard',
     hideFooter: false,
     hideNotices: false,
@@ -17,12 +17,26 @@
     paperOpen: 'ask',
     hasChosen: false
   };
-  var WIDTHS = {
-    narrow: { label: '窄', px: 1040 },
-    standard: { label: '标准', px: 1320 },
-    wide: { label: '宽', px: 1600 },
-    full: { label: '全宽', px: null }
-  };
+  var WIDTH_BASE = 1320;
+  var WIDTH_MIN = 50;
+  var WIDTH_MAX = 200;
+  var LEGACY_WIDTHS = { narrow: 79, standard: 100, wide: 121, full: 200 };
+  function normalizeWidth(v) {
+    if (typeof v === 'string') {
+      var s = v.trim();
+      if (Object.prototype.hasOwnProperty.call(LEGACY_WIDTHS, s)) return LEGACY_WIDTHS[s];
+      if (!s) return null;
+      v = Number(s);
+    }
+    if (typeof v !== 'number' || !isFinite(v)) return null;
+    v = Math.round(v);
+    if (v < WIDTH_MIN) v = WIDTH_MIN;
+    if (v > WIDTH_MAX) v = WIDTH_MAX;
+    return v;
+  }
+  function widthPx(pct) {
+    return Math.round(WIDTH_BASE * pct / 100);
+  }
   var SCALES = {
     small: { label: '小', v: 0.9 },
     standard: { label: '标准', v: 1 },
@@ -32,7 +46,7 @@
   var PAPER_MODES = ['ask', 'online', 'download'];
 
   var state = load();
-  var ui = { panelOpen: false, choiceOpen: false, lastFocus: null, choice: { id: '', title: '', trigger: null } };
+  var ui = { panelOpen: false, choiceOpen: false, lastFocus: null, choice: { id: '', title: '', trigger: null }, lockY: null, lockHash: '' };
   var panelTimer = 0, choiceTimer = 0, savedTimer = 0, moTimer = 0;
   var settingsBtn, backdrop, panel, choiceOverlay, choiceCard, choicePaper, choiceLead, choiceFoot, savedEl;
 
@@ -57,7 +71,8 @@
       if (raw) {
         var o = JSON.parse(raw);
         if (o && typeof o === 'object') {
-          if (WIDTHS[o.width]) s.width = o.width;
+          var w = normalizeWidth(o.width);
+          if (w != null) s.width = w;
           if (SCALES[o.scale]) s.scale = o.scale;
           s.hideFooter = !!o.hideFooter;
           s.hideNotices = !!o.hideNotices;
@@ -72,7 +87,7 @@
   function save() {
     try {
       window.localStorage.setItem(STORAGE_KEY, JSON.stringify({
-        version: 1,
+        version: 2,
         width: state.width,
         scale: state.scale,
         hideFooter: !!state.hideFooter,
@@ -93,12 +108,14 @@
   /* ---------- 02 应用设置到页面 ---------- */
   function apply() {
     var root = document.documentElement;
-    var safeWidth = WIDTHS[state.width] ? state.width : DEFAULTS.width;
+    var normalizedWidth = normalizeWidth(state.width);
+    var safeWidth = normalizedWidth == null ? DEFAULTS.width : normalizedWidth;
     var safeScale = SCALES[state.scale] ? state.scale : DEFAULTS.scale;
     var zoom = SCALES[safeScale].v;
-    var target = WIDTHS[safeWidth].px;
+    var target = widthPx(safeWidth);
 
-    root.setAttribute('data-gw-width', safeWidth);
+    root.setAttribute('data-gw-width', String(safeWidth));
+    root.setAttribute('data-gw-width-pct', String(safeWidth));
     root.setAttribute('data-gw-scale', safeScale);
     root.setAttribute('data-gw-hide-footer', state.hideFooter ? '1' : '0');
     root.setAttribute('data-gw-hide-notices', state.hideNotices ? '1' : '0');
@@ -106,14 +123,10 @@
     root.setAttribute('data-gw-customized', isCustomized() ? '1' : '0');
 
     root.style.setProperty('--gw-zoom', String(zoom));
-    if (target == null) {
-      root.style.setProperty('--gw-shell-max', '100%');
-      root.style.setProperty('--gw-content-max-css', '100%');
-    } else {
-      root.style.setProperty('--gw-shell-max', target + 'px');
-      /* #app 以 zoom 缩放显示；内容容器设置 目标宽度 / zoom 的布局宽度，渲染后仍是目标宽度 */
-      root.style.setProperty('--gw-content-max-css', (target / zoom).toFixed(3) + 'px');
-    }
+    root.style.setProperty('--gw-shell-max', target + 'px');
+    /* #app 以 zoom 缩放显示；内容容器设置 目标宽度 / zoom 的布局宽度，渲染后仍是目标宽度。
+     * 页面可用宽度不足时，容器自身的 width:100% 会把 max-width 封顶到可用宽度，不产生横向滚动。 */
+    root.style.setProperty('--gw-content-max-css', (target / zoom).toFixed(3) + 'px');
     refreshCardHints();
     refreshPaperModes();
   }
@@ -157,6 +170,12 @@
       if (mode === 'download') label = '下载 ' + title + ' 的 Word 文档' + suffix;
       else if (mode === 'online') label = '打开 ' + title + ' 在线答题' + suffix;
       else label = '打开 ' + title + suffix + '：选择线上答题或下载 Word 文档';
+      // 保留卷级难度信息，避免偏好增强覆盖掉卡片原生的可访问名称。
+      var diffBadge = $('.bank-diff-badge', card);
+      var diffVal = diffBadge ? diffBadge.getAttribute('data-paper-difficulty') : '';
+      var diffLabelEl = diffBadge ? $('.bank-diff-badge-text b', diffBadge) : null;
+      var diffLabel = diffLabelEl ? diffLabelEl.textContent.trim() : '';
+      if (diffVal && diffLabel) label += '，卷级难度 ' + diffVal + ' 星（' + diffLabel + '）';
       card.setAttribute('aria-label', label);
     });
   }
@@ -229,7 +248,11 @@
   }
   function setPref(key, value) {
     if (key === 'paperOpen') { setPaperOpen(value); return; }
-    if (key === 'width') { if (!WIDTHS[value]) return; state.width = value; }
+    if (key === 'width') {
+      var pct = normalizeWidth(value);
+      if (pct == null) return;
+      state.width = pct;
+    }
     else if (key === 'scale') { if (!SCALES[value]) return; state.scale = value; }
     else if (key === 'hideFooter' || key === 'hideNotices' || key === 'hidePaperAux') { state[key] = !!value; }
     else return;
@@ -268,8 +291,15 @@
       if (inp) inp.checked = on;
       row.classList.toggle('is-active', on);
     });
-    var wc = $('[data-gw-current="width"]');
-    if (wc) wc.textContent = WIDTHS[state.width].label + (WIDTHS[state.width].px ? ' · ' + WIDTHS[state.width].px + 'px' : ' · 100%');
+    var widthText = state.width + '% · ' + widthPx(state.width) + 'px';
+    $all('[data-gw-current="width"], [data-gw-width-value]').forEach(function (el) { el.textContent = widthText; });
+    var wr = $('[data-gw-width-range]');
+    if (wr) {
+      var fill = ((state.width - WIDTH_MIN) / (WIDTH_MAX - WIDTH_MIN) * 100).toFixed(2) + '%';
+      wr.value = String(state.width);
+      wr.setAttribute('aria-valuetext', state.width + '%，' + widthPx(state.width) + 'px');
+      wr.style.setProperty('--gw-width-fill', fill);
+    }
     var sc = $('[data-gw-current="scale"]');
     if (sc) sc.textContent = SCALES[state.scale].label + ' · ' + Math.round(SCALES[state.scale].v * 100) + '%';
   }
@@ -305,13 +335,13 @@
           '</section>' +
           '<section class="gw-section" aria-labelledby="gwSecWidth">' +
             '<div class="gw-section-head"><h3 class="gw-section-title" id="gwSecWidth"><span class="gw-section-no">02</span>阅读区宽度</h3><span class="gw-section-current" data-gw-current="width"></span></div>' +
-            '<p class="gw-sec-desc">调整真题页、试卷与旧版页面的内容区最大宽度；页面高度随内容自然滚动。</p>' +
-            '<div class="gw-seg" role="group" aria-label="阅读区宽度">' +
-              '<button type="button" class="gw-seg-btn" data-gw-set="width" data-gw-value="narrow" aria-pressed="false"><span>窄</span><span class="gw-seg-sub">1040</span></button>' +
-              '<button type="button" class="gw-seg-btn" data-gw-set="width" data-gw-value="standard" aria-pressed="false"><span>标准</span><span class="gw-seg-sub">1320</span></button>' +
-              '<button type="button" class="gw-seg-btn" data-gw-set="width" data-gw-value="wide" aria-pressed="false"><span>宽</span><span class="gw-seg-sub">1600</span></button>' +
-              '<button type="button" class="gw-seg-btn" data-gw-set="width" data-gw-value="full" aria-pressed="false"><span>全宽</span><span class="gw-seg-sub">100%</span></button>' +
+            '<p class="gw-sec-desc">以标准 1320px 为 100%，拖动滑块在 50%–200% 间连续调节；页头、页脚与正文同步宽度。</p>' +
+            '<div class="gw-width-control">' +
+              '<div class="gw-width-head"><span class="gw-width-edge">50%</span><output class="gw-width-value" data-gw-width-value for="gwWidthRange"></output><span class="gw-width-edge">200%</span></div>' +
+              '<input type="range" id="gwWidthRange" class="gw-range" data-gw-width-range min="50" max="200" step="1" value="100" aria-label="阅读区宽度百分比（以 1320px 为 100%）" aria-valuetext="100%，1320px" aria-describedby="gwWidthHint" autocomplete="off">' +
+              '<div class="gw-width-scale" aria-hidden="true"><span>50%</span><span>标准 100%</span><span>200%</span></div>' +
             '</div>' +
+            '<p class="gw-width-note" id="gwWidthHint">50% = 660px，100% = 1320px，200% = 2640px；超过页面可用宽度时自动封顶，不产生横向滚动。</p>' +
           '</section>' +
           '<section class="gw-section" aria-labelledby="gwSecHide">' +
             '<div class="gw-section-head"><h3 class="gw-section-title" id="gwSecHide"><span class="gw-section-no">03</span>隐藏不必要的内容</h3></div>' +
@@ -383,21 +413,72 @@
       e.preventDefault(); first.focus();
     }
   }
+  /* 真实移动浏览器里 position:fixed 与 html/body overflow:hidden 锁滚动并不可靠：
+   * 页面一滚动，fixed 抽屉会跟着整块位移（页脚卡在屏幕中间、下方是空白）。
+   * 打开抽屉/两选一时把 body 固定在原滚动位置并让文档回到顶部，再用 visualViewport
+   * 把浮层的 top/height 钉在可见视口；关闭后按原位置恢复滚动。 */
+  function viewportBox() {
+    var vv = window.visualViewport;
+    if (vv && isFinite(vv.height) && vv.height > 0) {
+      return { top: Math.max(0, vv.offsetTop || 0), height: vv.height };
+    }
+    return { top: 0, height: window.innerHeight || document.documentElement.clientHeight || 0 };
+  }
+  function syncFloatingLayers() {
+    var box = viewportBox();
+    var top = Math.round(box.top) + 'px';
+    var height = Math.round(box.height) + 'px';
+    if (ui.panelOpen) {
+      if (panel) { panel.style.top = top; panel.style.height = height; panel.style.bottom = 'auto'; }
+      if (backdrop) { backdrop.style.top = top; backdrop.style.height = height; backdrop.style.bottom = 'auto'; }
+    }
+    if (ui.choiceOpen && choiceOverlay) {
+      choiceOverlay.style.top = top;
+      choiceOverlay.style.height = height;
+      choiceOverlay.style.bottom = 'auto';
+    }
+  }
+  function lockPage() {
+    if (ui.lockY != null) return;
+    ui.lockY = window.pageYOffset || document.documentElement.scrollTop || document.body.scrollTop || 0;
+    ui.lockHash = location.hash || '';
+    document.body.style.top = (-ui.lockY) + 'px';
+    document.body.classList.add('gw-scroll-lock');
+    document.documentElement.classList.add('gw-overlay-open');
+    try { window.scrollTo(0, 0); } catch (err) {}
+  }
+  function unlockPage() {
+    if (ui.lockY == null) return;
+    var y = ui.lockY;
+    var oldHash = ui.lockHash;
+    ui.lockY = null;
+    ui.lockHash = '';
+    document.body.classList.remove('gw-scroll-lock');
+    document.body.style.top = '';
+    document.documentElement.classList.remove('gw-overlay-open');
+    if ((location.hash || '') === oldHash && y > 0) {
+      try { window.scrollTo(0, y); } catch (err) {}
+    }
+  }
   function openPanel(trigger) {
     if (ui.panelOpen) return;
     ui.lastFocus = trigger || document.activeElement;
     if (ui.choiceOpen) closeChoice(false);
     if (panelTimer) { window.clearTimeout(panelTimer); panelTimer = 0; }
+    ui.panelOpen = true;
+    lockPage();
     backdrop.hidden = false;
     panel.hidden = false;
+    syncFloatingLayers();
     void panel.offsetWidth;
     backdrop.classList.add('is-open');
     panel.classList.add('is-open');
     settingsBtn.setAttribute('aria-expanded', 'true');
-    ui.panelOpen = true;
     syncUI();
-    document.documentElement.classList.add('gw-overlay-open');
+    var panelBody = $('.gw-panel-body', panel);
+    if (panelBody) panelBody.scrollTop = 0;
     try { panel.focus({ preventScroll: true }); } catch (err) { panel.focus(); }
+    syncFloatingLayers();
   }
   function closePanel(restoreFocus) {
     if (!ui.panelOpen) return;
@@ -405,7 +486,7 @@
     panel.classList.remove('is-open');
     backdrop.classList.remove('is-open');
     settingsBtn.setAttribute('aria-expanded', 'false');
-    if (!ui.choiceOpen) document.documentElement.classList.remove('gw-overlay-open');
+    if (!ui.choiceOpen) unlockPage();
     if (panelTimer) window.clearTimeout(panelTimer);
     panelTimer = window.setTimeout(function () {
       panelTimer = 0;
@@ -429,11 +510,12 @@
       ? '<b>首次选择会记为默认</b>，可在左上角“设置”中随时更改或恢复为“每次询问”。'
       : '<b>当前为“每次询问”模式：</b>本次选择只对当前试卷生效，不会改变默认方式。';
     if (choiceTimer) { window.clearTimeout(choiceTimer); choiceTimer = 0; }
+    ui.choiceOpen = true;
+    lockPage();
     choiceOverlay.hidden = false;
+    syncFloatingLayers();
     void choiceOverlay.offsetWidth;
     choiceOverlay.classList.add('is-open');
-    ui.choiceOpen = true;
-    document.documentElement.classList.add('gw-overlay-open');
     window.setTimeout(function () {
       if (!ui.choiceOpen) return;
       var pick = $('.gw-pick', choiceOverlay);
@@ -449,7 +531,7 @@
       choiceTimer = 0;
       if (!ui.choiceOpen) choiceOverlay.hidden = true;
     }, 300);
-    if (!ui.panelOpen) document.documentElement.classList.remove('gw-overlay-open');
+    if (!ui.panelOpen) unlockPage();
     if (restoreFocus) {
       var el = ui.choice.trigger;
       if (el && el.isConnected && typeof el.focus === 'function') { try { el.focus({ preventScroll: true }); } catch (err) {} }
@@ -591,6 +673,10 @@
       if (!btn || !panel.contains(btn)) return;
       setPref(btn.getAttribute('data-gw-set'), btn.getAttribute('data-gw-value'));
     });
+    panel.addEventListener('input', function (e) {
+      var t = e.target;
+      if (t && t.matches && t.matches('[data-gw-width-range]')) setPref('width', t.value);
+    });
     panel.addEventListener('change', function (e) {
       var t = e.target;
       if (!t) return;
@@ -598,6 +684,8 @@
         setPref(t.getAttribute('data-gw-toggle'), !!t.checked);
       } else if (t.name === 'gwPaperOpen') {
         setPaperOpen(t.value);
+      } else if (t.matches && t.matches('[data-gw-width-range]')) {
+        setPref('width', t.value);
       }
     });
 
@@ -612,6 +700,15 @@
       if (ui.choiceOpen) closeChoice(false);
       scheduleRefresh();
     });
+    function onViewportChange() {
+      if (ui.panelOpen || ui.choiceOpen) syncFloatingLayers();
+    }
+    window.addEventListener('resize', onViewportChange);
+    window.addEventListener('orientationchange', function () { window.setTimeout(onViewportChange, 160); });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', onViewportChange);
+      window.visualViewport.addEventListener('scroll', onViewportChange);
+    }
 
     var appEl = document.getElementById('app');
     if (appEl && window.MutationObserver) {
@@ -629,10 +726,12 @@
   }
 
   window.GEWU_PREFS = {
-    version: '1.0.0',
+    version: '1.1.0',
     STORAGE_KEY: STORAGE_KEY,
     get: function () { return clone(state); },
     set: setPref,
+    widthPx: widthPx,
+    widthRange: { min: WIDTH_MIN, max: WIDTH_MAX, base: WIDTH_BASE },
     reset: resetPrefs,
     open: openPanel,
     close: closePanel,

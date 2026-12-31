@@ -48,6 +48,7 @@
     medal: '<circle cx="12" cy="9" r="6"/><path d="m8 14-2 7 6-3 6 3-2-7"/>',
     filter: '<path d="M3 5h18l-7 8v6l-4 2v-8L3 5Z"/>',
     sparkle: '<path d="m12 2 2.2 6.3L20 10l-5.8 1.7L12 18l-2.2-6.3L4 10l5.8-1.7L12 2ZM19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8L19 16Z"/>',
+    flask: '<path d="M9 3h6M10 3v6.2l-5.4 9.3A2 2 0 0 0 6.3 21h11.4a2 2 0 0 0 1.7-3L14 9.2V3"/><path d="M7.5 15h9"/><circle cx="10.2" cy="17.8" r=".8" fill="currentColor" stroke="none"/><circle cx="13.8" cy="18.6" r=".7" fill="currentColor" stroke="none"/>',
     folder: '<path d="M3 6a2 2 0 0 1 2-2h5l2 3h7a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6Z"/>'
   };
 

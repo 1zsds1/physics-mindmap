@@ -159,8 +159,8 @@
 
 /* ---------- 地图总览 ---------- */
 .bank-map-section { scroll-margin-top: 86px; }
-.bank-map-layout { display: grid; grid-template-columns: minmax(0, 1.72fr) minmax(300px, 0.88fr); gap: 16px; align-items: start; }
-.bank-map-panel { min-width: 0; }
+.bank-map-layout { display: flex; flex-direction: column; gap: 18px; align-items: stretch; }
+.bank-map-panel { width: 90%; margin: 0 auto; min-width: 0; }
 .bank-map-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-bottom: 7px; color: var(--ink-muted); font-size: 11.5px; line-height: 1.7; }
 .bank-legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
 .bank-legend-dot { display: inline-block; width: 11px; height: 11px; border-radius: 3px; border: 1px solid rgba(16, 86, 130, 0.18); }
@@ -178,23 +178,28 @@
 .bank-map-region.is-empty path { fill: #e2ecf3; }
 .bank-map-region.is-empty:hover path, .bank-map-region.is-empty:focus-visible path { fill: #c8dbe8; }
 .bank-map-region:focus-visible path { stroke: #08233b; stroke-width: 2; }
-.bank-map-region text {
+.bank-map-label {
   fill: #08233b;
   font-family: "Microsoft YaHei", "PingFang SC", "Noto Sans SC", sans-serif;
   font-size: 15.5px;
   font-weight: 700;
   text-anchor: middle;
-  pointer-events: none;
+  pointer-events: all;
+  cursor: pointer;
+  user-select: none;
   paint-order: stroke;
-  stroke: rgba(255, 255, 255, 0.9);
+  stroke: rgba(255, 255, 255, 0.94);
   stroke-width: 2.8px;
   stroke-linejoin: round;
 }
-.bank-map-region.is-empty text { fill: #5f7a8f; font-size: 14px; font-weight: 600; stroke: rgba(255, 255, 255, 0.76); stroke-width: 2px; }
+.bank-map-label.is-empty { fill: #45647c; font-size: 14px; font-weight: 700; stroke: rgba(255, 255, 255, 0.9); stroke-width: 2.2px; }
+.bank-map-label-link { cursor: pointer; }
+.bank-map-label-link:hover .bank-map-label { fill: #06456b; }
 .bank-map-inset-frame { fill: rgba(255, 255, 255, 0.62); stroke: rgba(16, 86, 130, 0.3); stroke-width: 1; stroke-dasharray: 4 4; }
 .bank-map-inset-label { fill: #4f6d86; font-family: "Microsoft YaHei", "PingFang SC", sans-serif; font-size: 13px; font-weight: 600; }
 .bank-map-inset path { fill: #a6daf1; stroke: #7fbddb; stroke-width: 0.6; }
-.bank-map-side { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.bank-map-side { display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr); gap: 14px; align-items: start; min-width: 0; width: 100%; }
+.bank-map-side-extra { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .bank-side-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 3px; }
 .bank-side-head h3 { margin: 0; font-family: var(--serif); font-size: 19px; font-weight: 700; color: var(--ink); line-height: 1.4; }
 .bank-num { color: var(--pine); font-family: var(--serif); font-size: 20px; font-weight: 700; white-space: nowrap; }
@@ -360,6 +365,69 @@ a.bank-topic-pill:hover { background: #e1f4fd; color: var(--pine); }
 .bank-topic-more { color: var(--ink-muted); font-size: 10.5px; }
 .bank-paper-go { display: flex; align-items: center; justify-content: space-between; gap: 4px; margin-top: auto; padding-top: 8px; border-top: 1px dashed var(--line); color: var(--pine); font-size: 11.5px; font-weight: 700; line-height: 1.6; }
 .bank-paper-card:hover .bank-paper-go { color: var(--pine-deep); }
+
+/* ---------- 卷级难度：小数星级、徽标、详细评价与排序 ---------- */
+.bank-pstars { display: inline-flex; align-items: center; gap: 1.5px; flex: none; line-height: 1; vertical-align: middle; }
+.bank-pstar { position: relative; display: inline-block; flex: none; width: var(--pstar, 13px); height: var(--pstar, 13px); color: #c4d1da; line-height: 0; }
+.bank-pstar > svg { display: block; width: 100%; height: 100%; }
+.bank-pstar-fill { position: absolute; left: 0; top: 0; bottom: 0; display: block; overflow: hidden; color: #d39a2d; }
+.bank-pstar-fill svg { display: block; width: var(--pstar, 13px); height: var(--pstar, 13px); max-width: none; }
+.bank-diff-badge { display: inline-flex; align-items: center; gap: 4px; flex: none; padding: 2px 7px; border: 1px solid transparent; border-radius: 999px; font-size: 10px; font-weight: 700; line-height: 1.55; white-space: nowrap; }
+.bank-diff-badge-text { display: inline-flex; align-items: baseline; gap: 3px; }
+.bank-diff-badge-text b { font-weight: 800; }
+.bank-diff-sep { opacity: 0.6; }
+.bank-diff-num { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bank-diff-badge.is-compact { padding: 2px 6px; font-size: 9.5px; gap: 3px; }
+.bank-diff-badge.is-level-1 { background: #eaf7f1; border-color: rgba(22, 122, 91, 0.22); color: #0f654a; }
+.bank-diff-badge.is-level-2 { background: #eaf4ff; border-color: rgba(30, 99, 172, 0.22); color: #1c558c; }
+.bank-diff-badge.is-level-3 { background: #eef4ff; border-color: rgba(60, 93, 170, 0.22); color: #3c568e; }
+.bank-diff-badge.is-level-4 { background: #fff4e4; border-color: rgba(184, 126, 24, 0.28); color: #82540f; }
+.bank-diff-badge.is-level-5 { background: #ffede9; border-color: rgba(187, 72, 48, 0.28); color: #8f3527; }
+.bank-sort-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; margin: 10px 0 4px; padding: 8px 10px; border: 1px solid rgba(16, 86, 130, 0.11); border-radius: 14px; background: rgba(238, 247, 253, 0.72); }
+.bank-sort-label { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--ink-soft); font-size: 11px; font-weight: 700; line-height: 1.6; white-space: nowrap; }
+.bank-sort-label .icon { color: var(--pine); }
+.bank-sort-group { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+.bank-sort-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 30px; padding: 4px 10px; border: 1px solid rgba(16, 86, 130, 0.16); border-radius: 999px; background: rgba(255, 255, 255, 0.9); color: var(--ink-soft); font-family: inherit; font-size: 11px; font-weight: 700; line-height: 1.5; white-space: nowrap; cursor: pointer; transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease; }
+.bank-sort-btn:hover { border-color: rgba(25, 113, 158, 0.42); color: var(--pine-deep); background: #ffffff; }
+.bank-sort-btn.is-active { border-color: var(--pine); background: var(--pine); color: #ffffff; box-shadow: 0 3px 9px rgba(14, 90, 134, 0.22); }
+.bank-sort-btn:focus-visible { outline: 2px solid #1f8bc4; outline-offset: 2px; }
+.bank-sort-note { margin-left: auto; color: var(--ink-muted); font-size: 10.5px; line-height: 1.6; }
+.bank-diff-panel { --diff-accent: var(--pine); --diff-soft: #eef7fd; position: relative; margin: 12px 0; padding: 17px 20px 15px; border: 1px solid rgba(16, 86, 130, 0.13); border-top: 3px solid var(--diff-accent); border-radius: 20px; background: linear-gradient(125deg, var(--diff-soft), rgba(255, 255, 255, 0.94) 68%); color: var(--ink-soft); box-shadow: var(--shadow-sm); }
+.bank-diff-panel.is-level-1 { --diff-accent: #167a5b; --diff-soft: #edf9f3; }
+.bank-diff-panel.is-level-2 { --diff-accent: #2563a6; --diff-soft: #eef6ff; }
+.bank-diff-panel.is-level-3 { --diff-accent: #3a62a8; --diff-soft: #f0f4ff; }
+.bank-diff-panel.is-level-4 { --diff-accent: #b47a1d; --diff-soft: #fff6e8; }
+.bank-diff-panel.is-level-5 { --diff-accent: #b04a35; --diff-soft: #fff0ec; }
+.bank-diff-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: 12px 22px; }
+.bank-diff-head-main { flex: 1 1 330px; min-width: 0; }
+.bank-diff-title { margin: 3px 0 5px; color: var(--ink); font-family: var(--serif); font-size: clamp(22px, 2.2vw, 30px); font-weight: 700; line-height: 1.35; }
+.bank-diff-title b { color: var(--diff-accent); }
+.bank-diff-score { display: inline-block; margin-left: 9px; color: var(--diff-accent); font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; font-size: 26px; font-weight: 800; line-height: 1; letter-spacing: 0.01em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bank-diff-score small { margin-left: 1px; color: var(--ink-muted); font-size: 12px; font-weight: 600; }
+.bank-diff-stars-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 5px 0 7px; }
+.bank-diff-level { color: var(--ink-soft); font-size: 12.5px; font-weight: 700; line-height: 1.6; }
+.bank-diff-lead { max-width: 660px; margin: 0; color: var(--ink-soft); font-size: 12px; line-height: 1.8; }
+.bank-diff-summary { display: flex; flex-wrap: wrap; gap: 8px; flex: 0 1 auto; }
+.bank-diff-summary > div { flex: 1 1 104px; min-width: 104px; padding: 9px 12px; border: 1px solid rgba(16, 86, 130, 0.1); border-radius: 14px; background: rgba(255, 255, 255, 0.78); }
+.bank-diff-summary small { display: block; color: var(--ink-muted); font-size: 10px; line-height: 1.6; }
+.bank-diff-summary b { display: block; margin-top: 1px; color: var(--ink); font-family: var(--serif); font-size: 18px; font-weight: 700; line-height: 1.4; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.bank-diff-breakdown { margin-top: 13px; padding-top: 11px; border-top: 1px dashed rgba(16, 86, 130, 0.18); }
+.bank-diff-breakdown-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 12px; margin-bottom: 8px; }
+.bank-diff-breakdown-head h3 { margin: 0; color: var(--ink); font-family: var(--serif); font-size: 16px; font-weight: 700; line-height: 1.5; }
+.bank-diff-breakdown-head > span { color: var(--ink-muted); font-size: 10.5px; line-height: 1.6; }
+.bank-diff-rows { display: grid; gap: 7px; }
+.bank-diff-row { min-width: 0; }
+.bank-diff-row-main { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; font-size: 11.5px; line-height: 1.6; }
+.bank-diff-row-label { display: inline-flex; align-items: center; gap: 4px; flex: none; min-width: 112px; color: var(--ink); }
+.bank-diff-row-label b { font-size: 11.5px; font-weight: 700; }
+.bank-diff-row-stars { color: #d39a2d; font-size: 10px; letter-spacing: -0.5px; }
+.bank-diff-row-count { color: var(--ink-soft); font-variant-numeric: tabular-nums; }
+.bank-diff-row-pct { margin-left: auto; color: var(--ink); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bank-diff-bar { display: block; height: 6px; margin-top: 4px; border-radius: 999px; background: rgba(16, 86, 130, 0.1); overflow: hidden; }
+.bank-diff-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #73c9ef, var(--diff-accent, #1f8bc4)); }
+.bank-diff-note { display: flex; align-items: flex-start; gap: 6px; margin: 12px 0 0; color: var(--ink-muted); font-size: 10.5px; line-height: 1.75; }
+.bank-diff-note .icon { flex: none; margin-top: 2px; }
+.bank-diff-panel + .bank-paper-toolbar, .bank-diff-panel + .bank-alert { margin-top: 12px; }
 
 /* ---------- 考点页 ---------- */
 .bank-topic-hero { border-top: 3px solid var(--mc, var(--pine)); }
@@ -653,9 +721,7 @@ a.bank-topic-pill:hover { background: #e1f4fd; color: var(--pine); }
   .bank-overview-hero { grid-template-columns: minmax(0, 1fr) 205px; padding: 28px 30px; }
 }
 @media (max-width: 1020px) {
-  .bank-map-layout { grid-template-columns: minmax(0, 1fr); }
-  .bank-map-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
-  .bank-map-side > *:last-child:nth-child(3) { grid-column: 1 / -1; }
+  .bank-map-side { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .bank-feature-grid { grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
 }
 @media (max-width: 980px) {
@@ -1207,4 +1273,31 @@ html.fav-overlay-open, html.fav-overlay-open body { overflow: hidden !important;
   .fav-toggle, .fav-tab, .fav-item-card, .fav-overlay, .fav-modal, .fav-mgr-del, .fav-mgr-save, .fav-new-btn, .fav-modal-close, .fav-check { transition: none !important; }
   .fav-overlay .fav-modal { transform: none !important; }
   .bank-q.is-fav-target { animation: none !important; outline: 2px solid rgba(174, 128, 25, 0.62); outline-offset: 3px; }
+}
+
+/* 卷级难度与排序：窄屏排版 */
+@media (max-width: 640px) {
+  .bank-sort-bar { padding: 7px 8px; gap: 6px 8px; border-radius: 13px; }
+  .bank-sort-btn { min-height: 30px; padding: 4px 9px; font-size: 10.5px; }
+  .bank-sort-note { flex: 1 1 100%; margin-left: 0; }
+  .bank-diff-panel { padding: 15px 14px 13px; border-radius: 17px; }
+  .bank-diff-head { gap: 10px 14px; }
+  .bank-diff-score { margin-left: 6px; font-size: 23px; }
+  .bank-diff-summary { width: 100%; }
+  .bank-diff-summary > div { flex: 1 1 96px; min-width: 0; padding: 8px 10px; }
+  .bank-diff-summary b { font-size: 16px; }
+  .bank-diff-row-label { min-width: 102px; }
+  .bank-diff-badge.is-compact { padding: 2px 6px; }
+}
+@media (max-width: 430px) {
+  .bank-diff-panel { padding: 14px 12px 12px; }
+  .bank-diff-title { font-size: 21px; }
+  .bank-diff-score { font-size: 22px; }
+  .bank-diff-summary > div { flex: 1 1 88px; padding: 7px 8px; }
+  .bank-diff-summary small { font-size: 9.5px; }
+  .bank-diff-summary b { font-size: 15px; }
+  .bank-diff-breakdown-head > span { flex-basis: 100%; }
+  .bank-diff-row-label { min-width: 94px; }
+  .bank-sort-label { font-size: 10.5px; }
+  .bank-sort-btn { padding: 4px 8px; }
 }

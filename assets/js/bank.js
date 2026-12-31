@@ -24,7 +24,10 @@
     lastRoute: null,
     manifest: null,
     paper: null,
-    viewName: null
+    viewName: null,
+    paperSort: 'default',
+    pendingScroll: null,
+    pendingSortFocus: null
   };
 
   /* ------------------------------------------------------------------ *
@@ -59,6 +62,59 @@
     var out = '';
     for (var i = 0; i < 5; i++) out += '<span class="star' + (i < v ? ' is-on' : '') + '">' + icon('star', 11) + '</span>';
     return '<span class="stars" role="img" aria-label="难度 ' + v + ' 星（共 5 星）">' + out + '</span>';
+  }
+  /* 卷级难度：保留 1 位小数的加权星级指数，用部分填充星形精确呈现；内部 index 同时用于升降序排序。 */
+  var PAPER_STAR_PATH = 'm12 2.6 2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.4l-5.8 3.1 1.1-6.5L2.6 9.4l6.5-.9L12 2.6Z';
+  function difficultyOf(p) {
+    return p && p.difficulty && typeof p.difficulty.index === 'number' && isFinite(p.difficulty.index) ? p.difficulty : null;
+  }
+  function diffNum(v) {
+    return (Math.round(Number(v) * 10) / 10).toFixed(1);
+  }
+  function paperStarsHtml(index, size) {
+    var v = Math.max(0, Math.min(5, Number(index) || 0));
+    var px = size || 14;
+    var out = '';
+    for (var i = 0; i < 5; i++) {
+      var ratio = Math.max(0, Math.min(1, v - i));
+      var pct = Math.round(ratio * 100);
+      out += '<span class="bank-pstar' + (ratio >= 1 ? ' is-full' : (ratio > 0 ? ' is-part' : '')) + '" data-star-fill="' + pct + '">' +
+        '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + PAPER_STAR_PATH + '" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>' +
+        (ratio > 0 ? '<span class="bank-pstar-fill" style="width:' + pct + '%"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="' + PAPER_STAR_PATH + '" fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg></span>' : '') +
+        '</span>';
+    }
+    return '<span class="bank-pstars" role="img" aria-label="试卷难度 ' + v.toFixed(1) + ' 星（满分 5 星）" data-paper-stars="' + v.toFixed(1) + '" style="--pstar:' + px + 'px">' + out + '</span>';
+  }
+  function difficultyBadgeHtml(p, compact) {
+    var d = difficultyOf(p);
+    if (!d) return '';
+    return '<span class="bank-diff-badge is-level-' + d.level + (compact ? ' is-compact' : '') + '" data-paper-difficulty="' + diffNum(d.index) + '" data-diff-level="' + d.level + '">' +
+      paperStarsHtml(d.index, compact ? 11 : 12) +
+      '<span class="bank-diff-badge-text"><b>' + esc(d.label) + '</b><span class="bank-diff-sep" aria-hidden="true">·</span><span class="bank-diff-num">' + diffNum(d.index) + '/5</span></span></span>';
+  }
+  var SORT_LABELS = {
+    default: { label: '默认排序', title: '默认排序', note: '默认按年份从新到旧排列' },
+    hard: { label: '难度：高→低', title: '按难度从高到低', note: '当前按卷级难度从高到低排列' },
+    easy: { label: '难度：低→高', title: '按难度从低到高', note: '当前按卷级难度从低到高排列' }
+  };
+  function currentSort() {
+    return state.paperSort === 'hard' || state.paperSort === 'easy' ? state.paperSort : 'default';
+  }
+  function sortBarHtml() {
+    var cur = currentSort();
+    function btn(mode) {
+      return '<button type="button" class="bank-sort-btn' + (cur === mode ? ' is-active' : '') + '" data-bank-action="bank-sort" data-sort="' + mode + '" aria-pressed="' + (cur === mode ? 'true' : 'false') + '">' + SORT_LABELS[mode].label + '</button>';
+    }
+    return '<div class="bank-sort-bar" data-bank-sort-bar data-sort-active="' + cur + '">' +
+      '<span class="bank-sort-label">' + icon('list', 14) + '<span>试卷排序</span></span>' +
+      '<div class="bank-sort-group" role="group" aria-label="试卷排序方式">' + btn('default') + btn('hard') + btn('easy') + '</div>' +
+      '<span class="bank-sort-note" data-bank-sort-note>' + SORT_LABELS[cur].note + '</span>' +
+      '</div>';
+  }
+  function difficultyGroupHtml(papers, m, sort) {
+    var sorted = sortByDifficulty(papers, sort);
+    var title = sort === 'hard' ? '难度从高到低' : '难度从低到高';
+    return '<section class="bank-result-group" data-bank-diff-group="' + sort + '"><div class="bank-group-head"><h2 class="bank-group-title">' + title + ' <span class="bank-group-count">' + sorted.length + ' 套</span></h2><span class="bank-meta">按分值加权难度指数排列；同指数按年份从新到旧</span></div>' + paperGridHtml(sorted, m) + '</section>';
   }
   function toast(msg, tone) {
     if (win.GEWU_APP && typeof win.GEWU_APP.toast === 'function') win.GEWU_APP.toast(msg, tone || 'info');
@@ -173,6 +229,18 @@
     if (name !== 'paper') state.paper = null;
     app.innerHTML = html;
     doc.title = (title ? title + '｜' : '') + '近十年真题库 · 格物';
+    if (state.pendingScroll != null) {
+      var restoreY = state.pendingScroll, restoreFocus = state.pendingSortFocus;
+      state.pendingScroll = null;
+      state.pendingSortFocus = null;
+      try { win.scrollTo(0, restoreY); } catch (e) {}
+      if (restoreFocus) {
+        var sortBtn = doc.querySelector('.bank-sort-btn[data-sort="' + restoreFocus + '"]');
+        if (sortBtn) {
+          try { sortBtn.focus({ preventScroll: true }); } catch (e2) { try { sortBtn.focus(); } catch (e3) {} }
+        }
+      }
+    }
   }
   function notFoundHtml(m, msg) {
     return '<div class="bank-page" data-bank-view="notFound">' +
@@ -232,6 +300,7 @@
     var n = m.notices || {};
     return [
       { key: 'coverage', title: '覆盖与题源', text: n.coverage },
+      { key: 'difficulty', title: '卷级难度评价', text: n.difficulty },
       { key: 'analysis', title: '答案与解析', text: [n.analysis, n.answer].filter(Boolean).join(' ') },
       { key: 'verification', title: '卷级来源核验', text: n.verification },
       { key: 'flaws', title: '命题瑕疵标记', text: n.flaws },
@@ -266,6 +335,7 @@
   }
   function paperCardHtml(p, m) {
     var tl = topicList(m);
+    var pd = difficultyOf(p);
     var chips = (p.topicIds || []).slice(0, 3).map(function (tid) {
       var t = tl[tid];
       return t ? '<span class="bank-topic-pill">' + esc(t.id) + ' ' + esc(t.mapTitle || t.title) + '</span>' : '';
@@ -275,8 +345,8 @@
     if (p.flaws && p.flaws.total) {
       flawBadge = '<span class="bank-flaw-mini is-' + (p.flaws.confirmed ? 'confirmed' : 'suspected') + '">' + icon('alert', 12) + '<span>命题瑕疵 ' + p.flaws.total + '</span></span>';
     }
-    return '<a class="bank-paper-card" href="#/bank/paper/' + esc(p.id) + '" data-paper-id="' + esc(p.id) + '" aria-label="打开 ' + esc(p.title) + '，' + p.questionCount + ' 题">' +
-      '<div class="bank-paper-card-top"><span class="bank-paper-year">' + esc(p.year) + '</span>' + kindBadge(p.kind) + verificationChip(p.verification) + flawBadge + '</div>' +
+    return '<a class="bank-paper-card" href="#/bank/paper/' + esc(p.id) + '" data-paper-id="' + esc(p.id) + '" aria-label="打开 ' + esc(p.title) + '，' + p.questionCount + ' 题' + (pd ? '，卷级难度 ' + diffNum(pd.index) + ' 星（' + esc(pd.label) + '）' : '') + '">' +
+      '<div class="bank-paper-card-top"><span class="bank-paper-year">' + esc(p.year) + '</span>' + kindBadge(p.kind) + difficultyBadgeHtml(p) + verificationChip(p.verification) + flawBadge + '</div>' +
       '<h3 class="bank-paper-card-title">' + esc(p.title) + '</h3>' +
       '<p class="bank-paper-card-sub">' + esc(p.regionDisplay || p.region) + (p.kind === 'joint' ? ' · 关联 ' + esc((p.provinceNames || []).join('、')) : '') + '</p>' +
       '<div class="bank-paper-card-stats"><span><b>' + p.questionCount + '</b> 题</span><span>选择 ' + p.choiceCount + '</span><span>综合/填空 ' + p.bigCount + '</span>' + (p.figureQuestionCount ? '<span>带图 ' + p.figureQuestionCount + '</span>' : '') + '</div>' +
@@ -291,13 +361,22 @@
   function chipLink(label, href, active, count) {
     return '<a class="bank-chip' + (active ? ' is-active' : '') + '" href="' + esc(href) + '"' + (active ? ' aria-current="true"' : '') + '>' + esc(label) + (count != null ? ' <span class="count">' + esc(count) + '</span>' : '') + '</a>';
   }
+  function defaultSortCompare(a, b) {
+    if (b.year !== a.year) return b.year - a.year;
+    var order = { national: 0, joint: 1, province: 2 };
+    var ka = order[a.kind] == null ? 3 : order[a.kind], kb = order[b.kind] == null ? 3 : order[b.kind];
+    if (ka !== kb) return ka - kb;
+    return String(a.id).localeCompare(String(b.id));
+  }
   function sortPapers(papers) {
+    return papers.slice().sort(defaultSortCompare);
+  }
+  function sortByDifficulty(papers, dir) {
     return papers.slice().sort(function (a, b) {
-      if (b.year !== a.year) return b.year - a.year;
-      var order = { national: 0, joint: 1, province: 2 };
-      var ka = order[a.kind] == null ? 3 : order[a.kind], kb = order[b.kind] == null ? 3 : order[b.kind];
-      if (ka !== kb) return ka - kb;
-      return String(a.id).localeCompare(String(b.id));
+      var da = difficultyOf(a), db = difficultyOf(b);
+      var ia = da ? da.index : 0, ib = db ? db.index : 0;
+      if (ia !== ib) return dir === 'hard' ? ib - ia : ia - ib;
+      return defaultSortCompare(a, b);
     });
   }
 
@@ -309,6 +388,7 @@
     var pmap = {};
     (m.provinces || []).forEach(function (p) { pmap[p.id] = p; });
     var body = '';
+    var labels = '';
     geo.provinces.forEach(function (g) {
       if (g.kind === 'inset') {
         body += '<g class="bank-map-inset" aria-hidden="true"><path d="' + esc(g.path) + '"/></g>';
@@ -319,14 +399,18 @@
       var pos = g.label || g.center || [0, 0];
       var tip = g.name + (has ? ' · ' + info.paperCount + ' 套 · ' + info.questionCount + ' 题' : ' · 待收录（点击查看说明）');
       body += '<a class="bank-map-region ' + (has ? 'is-covered' : 'is-empty') + '" href="#/bank/province/' + esc(g.id) + '" data-bank-province="' + esc(g.id) + '" aria-label="' + esc(tip) + '">' +
-        '<title>' + esc(tip) + '</title><path d="' + esc(g.path) + '"/><text x="' + pos[0] + '" y="' + pos[1] + '">' + esc(g.short || g.name) + '</text></a>';
+        '<title>' + esc(tip) + '</title><path d="' + esc(g.path) + '"/></a>';
+      // 文字统一放在所有色块之后绘制，避免后面的省份路径遮住前面省份的标签（如北京/天津/陕西/上海/重庆）。
+      // 标签自身也是链接：北京、香港、澳门等标签位置在邻省色块上方，若只做穿透会被点成邻省。
+      labels += '<a class="bank-map-label-link" href="#/bank/province/' + esc(g.id) + '" data-bank-label-link="' + esc(g.id) + '" tabindex="-1" focusable="false" aria-hidden="true">' +
+        '<text class="bank-map-label' + (has ? '' : ' is-empty') + '" x="' + pos[0] + '" y="' + pos[1] + '" data-bank-label="' + esc(g.id) + '">' + esc(g.short || g.name) + '</text></a>';
     });
     var inset = geo.inset || {};
     var ib = inset.box || [764, 462, 218, 282];
     return '<svg class="bank-map-svg" viewBox="0 0 ' + (geo.width || 1000) + ' ' + (geo.height || 760) + '" role="group" aria-label="中国地图：点击省份进入其真题试卷">' +
       '<rect class="bank-map-inset-frame" x="' + ib[0] + '" y="' + ib[1] + '" width="' + ib[2] + '" height="' + ib[3] + '" rx="10"/>' +
       '<text class="bank-map-inset-label" x="' + (ib[0] + 10) + '" y="' + (ib[1] + 19) + '">南海诸岛</text>' +
-      body + '</svg>';
+      body + '<g class="bank-map-labels" aria-hidden="true">' + labels + '</g></svg>';
   }
   function overviewHtml(m, geo) {
     var cov = m.coverage || {};
@@ -395,7 +479,7 @@
       '</section>' +
       '<section class="bank-stats" aria-label="题库概览">' + heroStats + '</section>' +
       '<section class="bank-section bank-map-section" id="bank-map-section" aria-labelledby="bank-map-heading">' +
-        '<div class="bank-section-head"><div><span class="bank-kicker">MAP SEARCH</span><h2 class="bank-section-title" id="bank-map-heading">按中国地图找真题</h2><p class="bank-section-desc">点击任意省份：有收录的直接进入省份页，再按年份筛选试卷与题目；暂未收录的省份会说明情况。全国卷不归入任何省份，请走右侧全国卷入口。</p></div></div>' +
+        '<div class="bank-section-head"><div><span class="bank-kicker">MAP SEARCH</span><h2 class="bank-section-title" id="bank-map-heading">按中国地图找真题</h2><p class="bank-section-desc">点击任意省份：有收录的直接进入省份页，再按年份筛选试卷与题目；暂未收录的省份会说明情况。全国卷不归入任何省份，请走地图下方的全国卷入口。</p></div></div>' +
         '<div class="bank-map-layout">' +
           '<div class="bank-map-panel">' +
             '<div class="bank-map-legend"><span class="bank-legend-item"><i class="bank-legend-dot is-covered"></i>已收录（' + (cov.coveredProvinceCount || 0) + ' 个）</span><span class="bank-legend-item"><i class="bank-legend-dot is-empty"></i>待收录（' + missing.length + ' 个）</span><span class="bank-legend-item"><i class="bank-legend-dot is-inset"></i>南海诸岛（插图，不参与筛选）</span></div>' +
@@ -405,8 +489,10 @@
           '</div>' +
           '<aside class="bank-map-side">' +
             '<section class="bank-panel bank-year-panel"><div class="bank-side-head"><h3>按年份检索</h3><span class="bank-meta">2017—2026</span></div><p class="bank-meta">选择年份，查看当年全部地区试卷。</p><div class="bank-year-grid">' + yearsHtml + '</div></section>' +
+            '<div class="bank-map-side-extra">' +
             '<section class="bank-panel bank-national-panel"><div class="bank-side-head"><h3>全国卷入口</h3><span class="bank-num">' + (cov.nationalPaperCount || 0) + ' 套</span></div><p class="bank-meta">全国卷独立列出、不强行归省；适用于哪些省份以当年考试安排为准。</p><div class="bank-actions-row"><a class="btn btn-primary" href="#/bank/national">进入全国卷 ' + icon('arrowRight', 14) + '</a></div></section>' +
             (missing.length ? '<section class="bank-panel"><div class="bank-side-head"><h3>待收录省份</h3><span class="bank-num">' + missing.length + ' 个</span></div><div class="bank-missing-list">' + missingHtml + '</div><p class="bank-meta">暂未找到 2017—2026 该省独立或联合卷的公开归档记录；欢迎提供线索。</p></section>' : '') +
+          '</div>' +
           '</aside>' +
         '</div>' +
       '</section>' +
@@ -446,6 +532,7 @@
     var joint = all.filter(function (p) { return p.kind === 'joint'; });
     var shownOwn = year ? own.filter(function (p) { return p.year === year; }) : own;
     var shownJoint = year ? joint.filter(function (p) { return p.year === year; }) : joint;
+    var sort = currentSort();
     var has = prov.paperCount > 0;
     var chips = chipLink('全部年份', '#/bank/province/' + pid, !year, all.length) +
       (prov.years || []).slice().sort(function (a, b) { return b - a; }).map(function (y) {
@@ -458,6 +545,8 @@
         '<p>你可以先浏览 <a href="#/bank/national">全国卷</a>，或在 <a href="#/bank">中国地图</a> 上选择已收录省份。</p></div>';
     } else if (year && !shownOwn.length && !shownJoint.length) {
       body = '<div class="bank-empty bank-empty-rich"><b>' + esc(prov.short) + '在 ' + year + ' 年没有收录的试卷</b><p>该省收录年份为：' + esc((prov.years || []).join('、')) + '。请切换年份，或查看 <a href="#/bank/province/' + esc(pid) + '">全部年份</a>。</p></div>';
+    } else if (sort !== 'default') {
+      body = difficultyGroupHtml(shownOwn.concat(shownJoint), m, sort);
     } else {
       if (shownOwn.length) {
         body += '<section class="bank-result-group"><div class="bank-group-head"><h2 class="bank-group-title">本省试卷 <span class="bank-group-count">' + shownOwn.length + ' 套</span></h2><span class="bank-meta">按年份从新到旧排列</span></div>' + paperGridHtml(shownOwn, m) + '</section>';
@@ -477,6 +566,7 @@
         '</div>' +
       '</section>' +
       '<div class="bank-filter-block"><div class="bank-filter-label">年份筛选</div><div class="bank-filter-row" role="group" aria-label="按年份筛选">' + chips + '</div></div>' +
+      sortBarHtml() +
       body +
       '<div class="bank-page-end"><a class="btn btn-ghost" href="#/bank">' + icon('arrowLeft', 14) + '<span>返回真题库地图</span></a></div>' +
       '</div>';
@@ -488,6 +578,8 @@
     if (year && (m.years || []).indexOf(year) < 0) year = null;
     var all = sortPapers((m.papers || []).filter(function (p) { return p.kind === 'national'; }));
     var shown = year ? all.filter(function (p) { return p.year === year; }) : all;
+    var sort = currentSort();
+    var visiblePapers = sort === 'default' ? shown : sortByDifficulty(shown, sort);
     var years = (m.yearsInfo || []).slice().sort(function (a, b) { return b.year - a.year; });
     var chips = chipLink('全部年份', '#/bank/national', !year, all.length) +
       years.map(function (yi) {
@@ -501,7 +593,8 @@
         '<p class="bank-lead">全国卷单独列出，不归入任何省份；共 <b>' + all.length + ' 套</b>、<b>' + all.reduce(function (n, p) { return n + p.questionCount; }, 0) + ' 题</b>。全国卷适用于多个省份，具体以当年考试安排为准；联合卷请从 <a href="#/bank">地图</a> 进入对应省份或按年份查看。</p>' +
         '<div class="bank-hero-actions"><a class="btn btn-ghost" href="#/bank">' + icon('map', 15) + '<span>返回地图</span></a><a class="btn btn-ghost" href="#/bank/year/2026">按年份检索</a></div></div></section>' +
       '<div class="bank-filter-block"><div class="bank-filter-label">年份筛选</div><div class="bank-filter-row" role="group" aria-label="按年份筛选">' + chips + '</div></div>' +
-      (shown.length ? paperGridHtml(shown, m) : '<div class="bank-empty bank-empty-rich"><b>' + year + ' 年暂未收录全国卷</b><p>请切换其他年份，或查看 <a href="#/bank/year/' + year + '">' + year + ' 年全部试卷</a>。</p></div>') +
+      sortBarHtml() +
+      (visiblePapers.length ? (sort === 'default' ? paperGridHtml(visiblePapers, m) : difficultyGroupHtml(shown, m, sort)) : '<div class="bank-empty bank-empty-rich"><b>' + year + ' 年暂未收录全国卷</b><p>请切换其他年份，或查看 <a href="#/bank/year/' + year + '">' + year + ' 年全部试卷</a>。</p></div>') +
       '<p class="bank-footnote">当前全国卷条目均来自公开归档；' + (m.coverage.verifiedPapers || 0) + ' 套已做卷级多源核验，其余标为“来源待核验”。<a href="#/bank/verify">查看核验记录 →</a></p>' +
       '<div class="bank-page-end"><a class="btn btn-ghost" href="#/bank">' + icon('arrowLeft', 14) + '<span>返回真题库地图</span></a></div></div>';
     setView(app, 'national', html, title);
@@ -516,18 +609,24 @@
     var national = sortPapers(all.filter(function (p) { return p.kind === 'national'; }));
     var joint = sortPapers(all.filter(function (p) { return p.kind === 'joint'; }));
     var province = sortPapers(all.filter(function (p) { return p.kind !== 'national' && p.kind !== 'joint'; }));
+    var sort = currentSort();
     var years = (m.yearsInfo || []).slice().sort(function (a, b) { return b.year - a.year; });
     var chips = years.map(function (x) { return chipLink(String(x.year), '#/bank/year/' + x.year, year === x.year, x.paperCount); }).join('');
     var groups = '';
-    if (national.length) groups += '<section class="bank-result-group"><div class="bank-group-head"><h2 class="bank-group-title">全国卷 <span class="bank-group-count">' + national.length + ' 套</span></h2><span class="bank-meta">不归入任何省份</span></div>' + paperGridHtml(national, m) + '</section>';
-    if (joint.length) groups += '<section class="bank-result-group"><div class="bank-group-head"><h2 class="bank-group-title">联合卷 <span class="bank-group-count">' + joint.length + ' 套</span></h2><span class="bank-meta">多省共用，同时关联多个省份</span></div>' + paperGridHtml(joint, m) + '</section>';
-    if (province.length) groups += '<section class="bank-result-group"><div class="bank-group-head"><h2 class="bank-group-title">地方卷 <span class="bank-group-count">' + province.length + ' 套</span></h2><span class="bank-meta">各省市自主命题</span></div>' + paperGridHtml(province, m) + '</section>';
+    if (sort !== 'default') {
+      groups = difficultyGroupHtml(all, m, sort);
+    } else {
+      if (national.length) groups += '<section class="bank-result-group"><div class="bank-group-head"><h2 class="bank-group-title">全国卷 <span class="bank-group-count">' + national.length + ' 套</span></h2><span class="bank-meta">不归入任何省份</span></div>' + paperGridHtml(national, m) + '</section>';
+      if (joint.length) groups += '<section class="bank-result-group"><div class="bank-group-head"><h2 class="bank-group-title">联合卷 <span class="bank-group-count">' + joint.length + ' 套</span></h2><span class="bank-meta">多省共用，同时关联多个省份</span></div>' + paperGridHtml(joint, m) + '</section>';
+      if (province.length) groups += '<section class="bank-result-group"><div class="bank-group-head"><h2 class="bank-group-title">地方卷 <span class="bank-group-count">' + province.length + ' 套</span></h2><span class="bank-meta">各省市自主命题</span></div>' + paperGridHtml(province, m) + '</section>';
+    }
     var html = '<div class="bank-page" data-bank-view="year" data-bank-year="' + year + '">' +
       crumbHtml([{ label: '真题库', href: '#/bank' }, { label: '年份检索' }, { label: year + ' 年' }]) +
       '<section class="bank-hero bank-subpage-hero"><div class="bank-hero-copy"><span class="bank-kicker">YEAR · 2017—2026</span><h1>' + year + ' 年高考物理真题</h1>' +
-        '<p class="bank-lead">共 <b>' + (yi ? yi.paperCount : all.length) + ' 套</b>试卷、<b>' + (yi ? yi.questionCount : all.reduce(function (n, p) { return n + p.questionCount; }, 0)) + ' 题</b>' + (yi ? '（选择 ' + yi.choiceCount + ' · 综合/填空/实验 ' + yi.bigCount + '）' : '') + '。按全国卷、联合卷与地方卷分组；点击试卷可查看逐题解析并在线自测。</p>' +
+        '<p class="bank-lead">共 <b>' + (yi ? yi.paperCount : all.length) + ' 套</b>试卷、<b>' + (yi ? yi.questionCount : all.reduce(function (n, p) { return n + p.questionCount; }, 0)) + ' 题</b>' + (yi ? '（选择 ' + yi.choiceCount + ' · 综合/填空/实验 ' + yi.bigCount + '）' : '') + '。' + (sort === 'default' ? '按全国卷、联合卷与地方卷分组；' : '当前按卷级难度排序（不再按地区分组）；') + '点击试卷可查看逐题解析并在线自测。</p>' +
         '<div class="bank-hero-actions"><a class="btn btn-ghost" href="#/bank">' + icon('map', 15) + '<span>返回地图</span></a><a class="btn btn-ghost" href="#/bank/national/' + year + '">只看全国卷</a></div></div></section>' +
       '<div class="bank-filter-block"><div class="bank-filter-label">切换年份</div><div class="bank-filter-row" role="group" aria-label="切换年份">' + chips + '</div></div>' +
+      sortBarHtml() +
       groups +
       '<div class="bank-page-end"><a class="btn btn-ghost" href="#/bank">' + icon('arrowLeft', 14) + '<span>返回真题库地图</span></a></div></div>';
     setView(app, 'year', html, year + ' 年高考物理真题');
@@ -542,12 +641,14 @@
     if (!t) { setView(app, 'notFound', notFoundHtml(m, '未找到该考点。'), '未找到页面'); return; }
     var mods = moduleList(m);
     var mod = mods[t.moduleId] || { color: '#0e5a86', tint: '#eef7fd', title: '' };
-    var relatedPapers = sortPapers((m.papers || []).filter(function (p) { return (p.topicIds || []).indexOf(tid) >= 0; }));
+    var sort = currentSort();
+    var basePapers = sortPapers((m.papers || []).filter(function (p) { return (p.topicIds || []).indexOf(tid) >= 0; }));
+    var relatedPapers = sort === 'default' ? basePapers : sortByDifficulty(basePapers, sort);
     var fl = null;
     ((m.flaws && m.flaws.topics) || []).forEach(function (x) { if (x.id === tid) fl = x; });
     var rows = relatedPapers.map(function (p) {
       return '<a class="bank-topic-paper" href="#/bank/paper/' + esc(p.id) + '" data-paper-id="' + esc(p.id) + '">' +
-        '<span class="bank-topic-paper-year">' + esc(p.year) + '</span><span class="bank-topic-paper-copy"><b>' + esc(p.title) + '</b><small>' + esc(p.regionDisplay || p.region) + ' · 本考点 ' + (p.topicCounts && p.topicCounts[tid] ? p.topicCounts[tid] : 1) + ' 题 · 全卷 ' + p.questionCount + ' 题</small></span>' + verificationChip(p.verification) + '<span class="bank-topic-paper-go" aria-hidden="true">→</span></a>';
+        '<span class="bank-topic-paper-year">' + esc(p.year) + '</span><span class="bank-topic-paper-copy"><b>' + esc(p.title) + '</b><small>' + esc(p.regionDisplay || p.region) + ' · 本考点 ' + (p.topicCounts && p.topicCounts[tid] ? p.topicCounts[tid] : 1) + ' 题 · 全卷 ' + p.questionCount + ' 题</small></span>' + difficultyBadgeHtml(p, true) + verificationChip(p.verification) + '<span class="bank-topic-paper-go" aria-hidden="true">→</span></a>';
     }).join('');
     var flawHtml = '';
     if (fl && (fl.total || fl.externalLeads)) {
@@ -559,7 +660,8 @@
         '<p class="bank-lead">归档中对应考点：<b>' + esc(t.mapTitle || t.title) + '</b>（沿用旧版 30 考点映射）。本考点共 <b>' + t.questionCount + ' 题</b>，分布在 <b>' + t.paperCount + ' 套试卷</b>：选择 ' + t.choiceCount + ' 题、综合/填空/实验 ' + t.bigCount + ' 题。以下按试卷列出，进入试卷后可按原卷顺序作答。</p>' +
         '<div class="bank-hero-actions"><a class="btn btn-primary" href="#/bank/paper/' + (relatedPapers[0] ? esc(relatedPapers[0].id) : '') + '">' + icon('play', 15) + '<span>进入第一套相关试卷</span></a><a class="btn btn-ghost" href="#/bank">' + icon('map', 15) + '<span>返回地图</span></a><a class="btn btn-ghost" href="#/topic/' + esc(tid) + '/knowledge">旧版知识梳理</a></div></div></section>' +
       flawHtml +
-      '<section class="bank-section"><div class="bank-section-head"><div><span class="bank-kicker">PAPERS</span><h2 class="bank-section-title">包含本考点的试卷</h2><p class="bank-section-desc">共 ' + relatedPapers.length + ' 套，按年份从新到旧排列；本考点题量按主考点映射统计。</p></div></div>' +
+      '<section class="bank-section"><div class="bank-section-head"><div><span class="bank-kicker">PAPERS</span><h2 class="bank-section-title">包含本考点的试卷</h2><p class="bank-section-desc">共 ' + relatedPapers.length + ' 套，' + (sort === 'default' ? '按年份从新到旧排列' : '按卷级难度从' + (sort === 'hard' ? '高到低' : '低到高') + '排列') + '；本考点题量按主考点映射统计。</p></div></div>' +
+      sortBarHtml() +
       (rows ? '<div class="bank-topic-paper-list">' + rows + '</div>' : '<div class="bank-empty">暂无包含本考点的试卷。</div>') + '</section>' +
       '<div class="bank-page-end"><a class="btn btn-ghost" href="#/bank">' + icon('arrowLeft', 14) + '<span>返回真题库地图</span></a></div></div>';
     setView(app, 'topic', html, tid + ' ' + t.title);
@@ -753,6 +855,38 @@
     }).join('');
     return '<div class="bank-paper-toolbar" aria-label="答题卡"><div class="bank-paper-toolbar-top"><div class="bank-progress-info"><b>本卷答题卡</b><span data-bank-progress aria-live="polite">已作答 0 道选择题 · 已查看 0 道大题</span></div><button type="button" class="bank-reset-btn" data-bank-action="bank-reset-paper">' + icon('rotate', 14) + '<span>重做本卷</span></button></div><div class="bank-qnav" role="group" aria-label="题号跳转">' + btns + '</div></div>';
   }
+  function paperDifficultyHtml(paper, m) {
+    var d = difficultyOf(paper);
+    if (!d) return '';
+    var levels = d.levels || [];
+    var rows = levels.map(function (lv) {
+      var pct = Number(lv.scorePct) || 0;
+      var starText = '';
+      for (var i = 0; i < lv.stars; i++) starText += '★';
+      return '<div class="bank-diff-row" data-diff-star="' + lv.stars + '" role="listitem" aria-label="' + lv.stars + ' 星 ' + esc(lv.label) + '：' + lv.questionCount + ' 题，' + lv.score + ' 分，占全卷分值 ' + diffNum(pct) + '%">' +
+        '<div class="bank-diff-row-main"><span class="bank-diff-row-label"><span class="bank-diff-row-stars" aria-hidden="true">' + starText + '</span><b>' + esc(lv.label) + '</b></span>' +
+        '<span class="bank-diff-row-count">' + lv.questionCount + ' 题 · ' + esc(String(lv.score)) + ' 分</span>' +
+        '<span class="bank-diff-row-pct">' + diffNum(pct) + '%</span></div>' +
+        '<span class="bank-diff-bar" aria-hidden="true"><i style="width:' + (pct > 0 ? Math.max(1.5, pct) : 0) + '%"></i></span>' +
+        '</div>';
+    }).join('');
+    var note = (m && m.paperDifficulty && m.paperDifficulty.note) || (m && m.coverage && m.coverage.paperDifficultyNote) || '';
+    return '<section class="bank-panel bank-diff-panel is-level-' + d.level + '" data-diff-panel data-diff-level="' + d.level + '" data-diff-index="' + diffNum(d.index) + '" aria-labelledby="bankDiffTitle">' +
+      '<div class="bank-diff-head"><div class="bank-diff-head-main">' +
+        '<span class="bank-kicker">DIFFICULTY · 卷级难度评价</span>' +
+        '<h2 class="bank-diff-title" id="bankDiffTitle">难度：<b>' + esc(d.label) + '</b><span class="bank-diff-score">' + diffNum(d.index) + '<small>/5</small></span></h2>' +
+        '<div class="bank-diff-stars-row">' + paperStarsHtml(d.index, 24) + '<span class="bank-diff-level">' + esc(d.label) + ' · ' + diffNum(d.index) + ' 星</span></div>' +
+        '<p class="bank-diff-lead">全卷按题目分值加权：题目越难、所占分值越高，卷级指数越高。部分填充的星形表示 1 位小数精度（满分 5 星）。</p>' +
+      '</div><div class="bank-diff-summary">' +
+        '<div><small>全卷总分</small><b>' + esc(String(d.totalScore)) + ' 分</b></div>' +
+        '<div><small>题目数量</small><b>' + esc(String(d.totalQuestions)) + ' 题</b></div>' +
+        '<div><small>4–5 星难题分值占比</small><b>' + diffNum(d.hardSharePct) + '%</b></div>' +
+      '</div></div>' +
+      '<div class="bank-diff-breakdown"><div class="bank-diff-breakdown-head"><h3>五档题量与分值占比</h3><span>题目星级沿用归档难度（1 星最易 → 5 星最难）</span></div>' +
+        '<div class="bank-diff-rows" role="list" aria-label="五档题量与分值占比">' + rows + '</div></div>' +
+      '<p class="bank-diff-note">' + icon('info', 14) + '<span>' + esc(note) + '</span></p>' +
+      '</section>';
+  }
   function paperHtml(paper, m) {
     var crumbs = [{ label: '真题库', href: '#/bank' }, { label: paper.year + ' 年真题', href: '#/bank/year/' + paper.year }];
     if (paper.kind === 'national') crumbs.push({ label: '全国卷', href: '#/bank/national' });
@@ -785,6 +919,7 @@
           '<a class="btn btn-ghost" href="' + esc(safeUrl(paper.archiveUrl)) + '" target="_blank" rel="noopener noreferrer">' + icon('external', 14) + '<span>原卷归档</span></a></div>' +
         '<div class="gw-paper-mode" data-gw-paper-mode>' + paperModeHostHtml() + '</div>' +
         '<div class="bank-paper-hero-meta">' + archived + '</div></div></section>' +
+      paperDifficultyHtml(paper, m) +
       flawAlert + verificationDetailHtml(paper) +
       '<div class="bank-inline-note">' + icon('info', 15) + '<div><b>作答说明：</b>作答与判分仅保存在当前页面的内存中，不保存、不上传，也不计入旧版学习进度，刷新即重置。多选题只有全部选对才判正确，漏选自测标为“漏选”；实际评分细则以当年考试说明为准。填空/实验与综合题不自动判分，请核对参考答案自评。</div></div>' +
       paperToolbarHtml(paper) +
@@ -991,13 +1126,15 @@
     state.lastRoute = route || { name: 'bank', bank: [] };
     state.paper = null;
     state.viewName = 'loading';
+    state.pendingScroll = typeof opts.scrollY === 'number' ? opts.scrollY : null;
+    state.pendingSortFocus = opts.focusSort || null;
     var app = doc.getElementById('app');
     if (!app) return;
     var parts = (route && route.bank) || [];
     var view = routeToView(parts);
     app.innerHTML = loadingHtml(view);
     doc.title = '近十年真题库｜格物';
-    try { win.scrollTo(0, 0); } catch (e) {}
+    try { if (state.pendingScroll == null) win.scrollTo(0, 0); } catch (e) {}
     getManifest().then(function (manifest) {
       if (seq !== state.seq) return null;
       state.manifest = manifest;
@@ -1040,6 +1177,17 @@
     if (!el) return false;
     var action = el.getAttribute('data-bank-action');
     if (!action) return false;
+    if (action === 'bank-sort') {
+      e.preventDefault();
+      var nextSort = el.getAttribute('data-sort') || 'default';
+      if (nextSort !== 'default' && nextSort !== 'hard' && nextSort !== 'easy') return true;
+      if (nextSort === currentSort()) return true;
+      var keepY = 0;
+      try { keepY = win.pageYOffset || win.scrollY || 0; } catch (e0) {}
+      state.paperSort = nextSort;
+      render(state.lastRoute || { name: 'bank', bank: [] }, { scrollY: keepY, focusSort: nextSort });
+      return true;
+    }
     if (action === 'bank-retry') {
       e.preventDefault();
       render(state.lastRoute || { name: 'bank', bank: [] }, {});
